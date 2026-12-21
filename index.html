@@ -238,7 +238,168 @@ function renderGoals(){
  names.forEach(name=>{
   const history=latestExerciseHistory(name);if(!history.length)return;
   const last=history[0],sets=last.sets;if(!sets.length)return;
-  const allAtTarget=sets.every(s=>s.reps>=12);
+  const maxWeight=Math.max(...sets.map(s=>Number(s.weight)||0));
+const allAtTarget=sets.every(s=>s.reps>=10);
   let target;
-  if(allAtTarget){target="Repeat with controlled technique; if all sets feel comfortable, discuss a small load increase with your coach.";}
-  else{target="Aim for 1 more rep on one or more sets at the same weight, wh
+  if(allAtTarget){
+ const nextWeight=Math.max(maxWeight+2.5,Math.ceil(maxWeight*1.05/2.5)*2.5);
+ target=`Try ${nextWeight} kg for 6–8 controlled reps. Start with a manageable weight and increase only if your technique remains good.`;
+}else{
+ target="Keep the same weight and aim to add 1 rep to one or more sets while maintaining good technique.";
+}
+goals.push({name,date:last.date,target});
+});
+$("goalList").innerHTML=goals.length
+ ?goals.map(g=>`
+  <div class="item goalcard">
+   <b>${esc(g.name)}</b>
+   <p class="muted">Last trained: ${esc(g.date)}</p>
+   <p>${esc(g.target)}</p>
+  </div>
+ `).join("")
+ :'<p class="muted">Log some workouts to receive your next training goals.</p>';
+}
+
+// Record filters
+["recordSearch","recordMuscle","recordFrom","recordTo"].forEach(id=>{
+ $(id).addEventListener("input",renderRecords);
+ $(id).addEventListener("change",renderRecords);
+});
+
+// Exercise progress selector
+$("progressExercise").addEventListener("change",renderProgress);
+
+// Set default date
+$("workoutDate").value=localDate();
+
+// Reset exercise form
+resetExerciseForm();
+
+// Download backup
+$("backupBtn").onclick=()=>{
+ const backup={
+  version:1,
+  split:state.split,
+  records:state.records,
+  completedGoals:state.completedGoals
+ };
+ const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="gym-progress-backup.json";
+ a.click();
+ URL.revokeObjectURL(url);
+};
+
+// Restore backup
+$("restoreFile").onchange=async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(!Array.isArray(data.split)||!Array.isArray(data.records)){
+   throw new Error("Invalid backup file.");
+  }
+  if(!confirm("Restore this backup? Your current workout data will be replaced."))return;
+  state=normalizeState(data);
+  await saveData();
+  message("appMessage","Backup restored successfully.");
+ }catch(err){
+  message("appMessage","Restore failed: "+err.message,true);
+ }
+ e.target.value="";
+};
+
+// Google login
+$("googleBtn").onclick=async()=>{
+ if(!ready())return;
+ try{
+  const provider=new GoogleAuthProvider();
+  await signInWithPopup(auth,provider);
+ }catch(err){
+  message("authMessage",err.code+": "+err.message,true);
+ }
+};
+
+// Email signup
+$("signupBtn").onclick=async()=>{
+ if(!ready())return;
+ const email=$("email").value.trim();
+ const password=$("password").value;
+ if(!email||!password){
+  message("authMessage","Enter your email and password.",true);
+  return;
+ }
+ try{
+  const result=await createUserWithEmailAndPassword(auth,email,password);
+  await sendEmailVerification(result.user);
+  message("authMessage","Account created. Verification email sent.");
+ }catch(err){
+  message("authMessage",err.code+": "+err.message,true);
+ }
+};
+
+// Email login
+$("loginBtn").onclick=async()=>{
+ if(!ready())return;
+ try{
+  await signInWithEmailAndPassword(
+   auth,
+   $("email").value.trim(),
+   $("password").value
+  );
+ }catch(err){
+  message("authMessage",err.code+": "+err.message,true);
+ }
+};
+
+// Password reset
+$("resetBtn").onclick=async()=>{
+ if(!ready())return;
+ const email=$("email").value.trim();
+ if(!email){
+  message("authMessage","Enter your email address first.",true);
+  return;
+ }
+ try{
+  await sendPasswordResetEmail(auth,email);
+  message("authMessage","Password reset email sent.");
+ }catch(err){
+  message("authMessage",err.code+": "+err.message,true);
+ }
+};
+
+// Sign out
+$("signOut").onclick=async()=>{
+ try{
+  await signOut(auth);
+ }catch(err){
+  message("authMessage",err.message,true);
+ }
+};
+
+// Authentication state
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+ if(user){
+  $("authView").classList.add("hidden");
+  $("appView").classList.remove("hidden");
+  $("signOut").classList.remove("hidden");
+  $("userLabel").textContent=user.email||"Signed in";
+  $("welcome").textContent="Welcome back, "+(user.displayName||"Athlete");
+  try{
+   await loadData();
+  }catch(err){
+   message("appMessage","Could not load your data: "+err.message,true);
+  }
+ }else{
+  $("authView").classList.remove("hidden");
+  $("appView").classList.add("hidden");
+  $("signOut").classList.add("hidden");
+  $("userLabel").textContent="Not signed in";
+ }
+});
+</script>
+</body>
+</html>
