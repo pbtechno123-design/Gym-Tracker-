@@ -5,666 +5,240 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gym Progress — Your training, your data</title>
 <style>
-:root{
---bg:#0b1020;--panel:#141c30;--panel2:#1b2740;
---text:#eef3ff;--muted:#9eacc8;--accent:#a3e635;
---line:#2b3853;--danger:#fb7185
-}
+:root{--bg:#0b1020;--panel:#141c30;--panel2:#1b2740;--text:#eef3ff;--muted:#9eacc8;--accent:#a3e635;--line:#2b3853;--danger:#fb7185}
 *{box-sizing:border-box}
-body{
-margin:0;background:linear-gradient(135deg,#0b1020,#111b30);
-color:var(--text);font:15px system-ui,Arial
-}
-header{
-display:flex;align-items:center;justify-content:space-between;
-padding:18px max(5vw,20px);border-bottom:1px solid var(--line);
-position:sticky;top:0;background:#0b1020ed;
-backdrop-filter:blur(12px);z-index:2
-}
-.logo{font-weight:900;font-size:20px}
-.logo span{color:var(--accent)}
-button,input,select{
-font:inherit;border-radius:10px;
-border:1px solid var(--line);padding:11px 13px
-}
-button{
-cursor:pointer;background:var(--accent);
-color:#101827;font-weight:800;border:0
-}
-button.secondary{
-background:var(--panel2);color:var(--text);
-border:1px solid var(--line)
-}
+body{margin:0;background:linear-gradient(135deg,#0b1020,#111b30);color:var(--text);font:15px system-ui,Arial}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px max(5vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:#0b1020ed;backdrop-filter:blur(12px);z-index:5}
+.logo{font-weight:900;font-size:20px}.logo span{color:var(--accent)}
+button,input,select{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px 13px}
+button{cursor:pointer;background:var(--accent);color:#101827;font-weight:800;border:0}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
 button.danger{background:#4b2330;color:#ffdce2}
-main{max-width:1100px;margin:30px auto;padding:0 18px}
-.hero{
-padding:34px;border:1px solid var(--line);
-border-radius:22px;
-background:radial-gradient(circle at 85% 15%,#334b2b 0,transparent 32%),var(--panel)
-}
-h1{font-size:clamp(28px,5vw,46px);margin:0 0 10px}
-.muted{color:var(--muted)}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.grid{
-display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
-gap:15px;margin-top:18px
-}
-.card{
-background:var(--panel);border:1px solid var(--line);
-border-radius:16px;padding:18px
-}
-.field{display:grid;gap:6px;margin:10px 0}
-.field input,.field select{
-width:100%;background:#0d1527;color:var(--text)
-}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
-.tab.active{background:var(--accent);color:#101827}
-.tab{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
-.hidden{display:none!important}
-.list{display:grid;gap:8px}
-.item{
-display:flex;justify-content:space-between;align-items:center;
-gap:12px;padding:12px;background:#0e1729;
-border:1px solid var(--line);border-radius:12px
-}
-.item small{display:block;color:var(--muted)}
-.status{font-size:13px;color:var(--muted)}
-.notice{
-padding:12px;border-radius:12px;
-background:#25351d;color:#d9f99d;margin:12px 0
-}
-.error{background:#3b1e2a;color:#fecdd3}
-.footer{padding:30px;text-align:center;color:var(--muted)}
+button.small{padding:7px 10px;font-size:13px}
+main{max-width:1150px;margin:26px auto;padding:0 16px}
+.hero{padding:28px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(circle at 85% 15%,#334b2b 0,transparent 32%),var(--panel)}
+h1{font-size:clamp(27px,5vw,42px);margin:0 0 10px}h2{margin-top:0}
+.muted{color:var(--muted)}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;margin-top:14px}
+.field{display:grid;gap:6px;margin:9px 0}.field input,.field select{width:100%;background:#0d1527;color:var(--text)}
+input,select{color:var(--text);background:#0d1527;min-width:0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.tab.active{background:var(--accent);color:#101827}
+.hidden{display:none!important}.list{display:grid;gap:9px}
+.item{padding:13px;background:#0e1729;border:1px solid var(--line);border-radius:12px}
+.itemhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.status{font-size:13px;color:var(--muted)}.notice{padding:12px;border-radius:12px;background:#25351d;color:#d9f99d;margin:12px 0}.error{background:#3b1e2a;color:#fecdd3}
+.setrow{display:grid;grid-template-columns:45px 1fr 1fr 42px;gap:8px;align-items:center;margin:8px 0}
+.setrow input{width:100%;min-width:0}.setnum{font-weight:800;color:var(--accent);text-align:center}
+.badge{display:inline-block;padding:4px 8px;border-radius:99px;background:#26371e;color:#d9f99d;font-size:12px}
+.stat{font-size:30px;font-weight:900;margin:4px 0}.goalcard{border-left:4px solid var(--accent)}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin:12px 0}
+table{width:100%;border-collapse:collapse;margin-top:9px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted)}
+.barwrap{height:9px;background:#26334c;border-radius:20px;overflow:hidden;margin:8px 0}.bar{height:100%;background:var(--accent);width:0}
+.footer{padding:28px;text-align:center;color:var(--muted)}
+@media(max-width:520px){.hero{padding:21px}.setrow{grid-template-columns:35px 1fr 1fr 36px;gap:5px}.setrow input{padding:9px 7px}header{padding:13px 12px}.card{padding:14px}}
 </style>
 </head>
-
 <body>
-
 <header>
-<div class="logo">GYM <span>PROGRESS</span></div>
-<div class="row">
-<span id="userLabel" class="status">Not signed in</span>
-<button id="signOut" class="secondary hidden">Sign out</button>
-</div>
+ <div class="logo">GYM <span>PROGRESS</span></div>
+ <div class="row"><span id="userLabel" class="status">Not signed in</span><button id="signOut" class="secondary hidden">Sign out</button></div>
 </header>
-
 <main>
-
 <section id="authView">
-
-<div class="hero">
-<p class="muted">YOUR TRAINING. YOUR DATA.</p>
-<h1>Build strength.<br>Track every step.</h1>
-<p class="muted">
-Create your own workout split, record exercises and follow
-your progress — with a private account.
-</p>
-</div>
-
-<div class="grid">
-
-<div class="card">
-<h2>Continue with Google</h2>
-<p class="muted">Sign in securely using your Google account.</p>
-<button id="googleBtn">Continue with Google</button>
-</div>
-
-<div class="card">
-<h2>Email account</h2>
-
-<div class="field">
-<label>Email</label>
-<input id="email" type="email" placeholder="you@example.com">
-</div>
-
-<div class="field">
-<label>Password</label>
-<input id="password" type="password" placeholder="At least 6 characters">
-</div>
-
-<div class="row">
-<button id="signupBtn">Create account</button>
-<button id="loginBtn" class="secondary">Log in</button>
-</div>
-
-<p>
-<button id="resetBtn" class="secondary">Reset password</button>
-</p>
-
-<p class="status">Email verification is sent after signup.</p>
-</div>
-</div>
-
-<div id="authMessage" class="notice hidden"></div>
+ <div class="hero"><p class="muted">YOUR TRAINING. YOUR DATA.</p><h1>Build strength.<br>Track every step.</h1><p class="muted">Create your own workout split, record every set and follow your progress.</p></div>
+ <div class="grid">
+  <div class="card"><h2>Continue with Google</h2><p class="muted">Sign in using your Google account.</p><button id="googleBtn">Continue with Google</button></div>
+  <div class="card"><h2>Email account</h2>
+   <div class="field"><label>Email</label><input id="email" type="email" placeholder="you@example.com"></div>
+   <div class="field"><label>Password</label><input id="password" type="password" placeholder="At least 6 characters"></div>
+   <div class="row"><button id="signupBtn">Create account</button><button id="loginBtn" class="secondary">Log in</button></div>
+   <p><button id="resetBtn" class="secondary">Reset password</button></p><p class="status">Email verification is sent after signup.</p>
+  </div>
+ </div><div id="authMessage" class="notice hidden"></div>
 </section>
 
 <section id="appView" class="hidden">
+ <div class="hero">
+  <p class="muted">PERSONAL TRAINING SPACE</p><h1 id="welcome">Welcome back</h1>
+  <p class="muted">Your workout split and records are private to your account.</p>
+  <div class="row"><button id="backupBtn">Download backup</button><label class="secondary" style="display:inline-block;padding:11px 13px;border-radius:10px;cursor:pointer">Restore JSON <input id="restoreFile" type="file" accept=".json,application/json" hidden></label></div>
+ </div>
+ <nav class="tabs">
+  <button class="tab active" data-tab="dashboard">Dashboard</button><button class="tab" data-tab="split">My split</button><button class="tab" data-tab="log">Log workout</button><button class="tab" data-tab="records">Records</button><button class="tab" data-tab="goals">Next goals</button>
+ </nav>
 
-<div class="hero">
-<p class="muted">PERSONAL TRAINING SPACE</p>
-<h1 id="welcome">Welcome back</h1>
+ <section id="dashboard" class="tabPage">
+  <div class="grid">
+   <div class="card"><h3>Workout sessions</h3><div class="stat" id="sessionCount">0</div><span class="muted">Saved sessions</span></div>
+   <div class="card"><h3>Exercises logged</h3><div class="stat" id="exerciseCount">0</div><span class="muted">Across all sessions</span></div>
+   <div class="card"><h3>Total sets</h3><div class="stat" id="setCount">0</div><span class="muted">Sets recorded</span></div>
+   <div class="card"><h3>Latest workout</h3><h2 id="latestWorkout">—</h2><span id="latestDate" class="muted">No records yet</span></div>
+  </div>
+  <div class="card"><h2>Recent activity</h2><div id="recentActivity" class="list"></div></div>
+ </section>
 
-<p class="muted">
-Your workout split and records are private to your account.
-</p>
+ <section id="split" class="tabPage hidden">
+  <div class="card"><h2>Build your workout split</h2><p class="muted">Add your own training days. You can train more than one muscle group in a day.</p>
+   <div class="row"><input id="dayName" placeholder="e.g. Chest + Triceps" style="flex:1"><button id="addDay">Add workout day</button></div><div id="splitList" class="list" style="margin-top:15px"></div>
+  </div>
+ </section>
 
-<div class="row">
-<button id="backupBtn">Download backup</button>
+ <section id="log" class="tabPage hidden">
+  <div class="card">
+   <h2>Log a workout</h2>
+   <div class="grid">
+    <div class="field"><label>Date</label><input id="workoutDate" type="date"></div>
+    <div class="field"><label>Workout day</label><select id="workoutDay"></select></div>
+    <div class="field"><label>Exercise</label><input id="exerciseName" placeholder="e.g. Incline barbell press"></div>
+   </div>
+   <h3>Set-by-set performance</h3>
+   <p class="muted">Enter a separate weight and rep count for every set.</p>
+   <div class="row muted" style="font-size:13px"><span style="width:45px;text-align:center">Set</span><span style="flex:1">Weight (kg)</span><span style="flex:1">Reps</span></div>
+   <div id="setRows"></div>
+   <div class="row"><button id="addSet" class="secondary">+ Add set</button><button id="removeSet" class="secondary">− Remove last set</button></div>
+   <div class="field"><label>Notes (optional)</label><input id="notes" placeholder="How did the session feel?"></div>
+   <div class="row"><button id="saveWorkout">Save exercise</button><button id="clearExercise" class="secondary">Clear form</button></div>
+   <div id="pendingExercises" class="list" style="margin-top:14px"></div>
+   <div class="notice">You can save multiple exercises to the same date and workout day. Each exercise keeps its own set details.</div>
+  </div>
+ </section>
 
-<label class="secondary" style="display:inline-block;padding:11px 13px;border-radius:10px;cursor:pointer">
-Restore JSON
-<input id="restoreFile" type="file" accept=".json,application/json" hidden>
-</label>
-</div>
-</div>
+ <section id="records" class="tabPage hidden">
+  <div class="card"><h2>Workout records</h2>
+   <div class="filters">
+    <input id="recordSearch" placeholder="Search exercise or workout day">
+    <select id="recordMuscle"><option value="">All workout days</option></select>
+    <input id="recordFrom" type="date" aria-label="From date"><input id="recordTo" type="date" aria-label="To date">
+   </div>
+   <div id="recordSummary" class="status"></div><div id="recordList" class="list"></div>
+  </div>
+  <div class="card"><h2>Exercise progress</h2><p class="muted">Select an exercise to compare your best set weight over time.</p>
+   <div class="field"><select id="progressExercise"><option value="">Choose exercise</option></select></div>
+   <div id="progressChart"></div>
+  </div>
+ </section>
 
-<nav class="tabs">
-<button class="tab active" data-tab="dashboard">Dashboard</button>
-<button class="tab" data-tab="split">My split</button>
-<button class="tab" data-tab="log">Log workout</button>
-<button class="tab" data-tab="records">Records</button>
-</nav>
-
-<section id="dashboard" class="tabPage">
-
-<div class="grid">
-
-<div class="card">
-<h3>Workout sessions</h3>
-<h1 id="sessionCount">0</h1>
-<span class="muted">Saved sessions</span>
-</div>
-
-<div class="card">
-<h3>Exercises logged</h3>
-<h1 id="exerciseCount">0</h1>
-<span class="muted">Across all sessions</span>
-</div>
-
-<div class="card">
-<h3>Latest workout</h3>
-<h2 id="latestWorkout">—</h2>
-<span id="latestDate" class="muted">No records yet</span>
-</div>
-
-</div>
-</section>
-
-<section id="split" class="tabPage hidden">
-
-<div class="card">
-<h2>Build your workout split</h2>
-<p class="muted">Add your own training days.</p>
-
-<div class="row">
-<input id="dayName" placeholder="e.g. Chest + Triceps">
-<button id="addDay">Add workout day</button>
-</div>
-
-<div id="splitList" class="list" style="margin-top:15px"></div>
-</div>
-
-</section>
-
-<section id="log" class="tabPage hidden">
-
-<div class="card">
-<h2>Log a workout</h2>
-
-<div class="grid">
-
-<div class="field">
-<label>Date</label>
-<input id="workoutDate" type="date">
-</div>
-
-<div class="field">
-<label>Workout day</label>
-<select id="workoutDay"></select>
-</div>
-
-<div class="field">
-<label>Exercise</label>
-<input id="exerciseName" placeholder="e.g. Incline barbell press">
-</div>
-
-<div class="field">
-<label>Weight (kg)</label>
-<input id="weight" type="number" min="0" step="0.5">
-</div>
-
-<div class="field">
-<label>Reps</label>
-<input id="reps" type="number" min="0">
-</div>
-
-<div class="field">
-<label>Sets</label>
-<input id="sets" type="number" min="1" value="3">
-</div>
-
-</div>
-
-<div class="field">
-<label>Notes (optional)</label>
-<input id="notes" placeholder="How did the session feel?">
-</div>
-
-<button id="saveWorkout">Save workout</button>
-</div>
-
-</section>
-
-<section id="records" class="tabPage hidden">
-
-<div class="card">
-<h2>Workout records</h2>
-<div id="recordList" class="list"></div>
-</div>
-
-</section>
-
-<div id="appMessage" class="notice hidden"></div>
-
+ <section id="goals" class="tabPage hidden">
+  <div class="card"><h2>Next goals</h2><p class="muted">Suggestions are based on your recent logged sets. Treat them as gradual targets, not a requirement. Keep good technique and stop if something hurts.</p>
+   <div id="goalList" class="list"></div>
+  </div>
+ </section>
+ <div id="appMessage" class="notice hidden"></div>
 </section>
 </main>
-
-<div class="footer">
-Gym Progress · Free to use · Keep your training data backed up
-</div>
+<div class="footer">Gym Progress · Free to use · Keep your training data backed up</div>
 
 <script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-
-import {
-getAuth,GoogleAuthProvider,signInWithPopup,
-createUserWithEmailAndPassword,
-signInWithEmailAndPassword,
-sendEmailVerification,
-sendPasswordResetEmail,
-signOut,onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-
-import {
-getFirestore,doc,getDoc,setDoc,serverTimestamp
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-
-// FIREBASE CONFIGURATION
-// Replace these values with your Firebase Web App configuration.
-
-const firebaseConfig = {
-apiKey: "AIzaSyAC8XS96Tg5157sugIvtMhJ-6P5m9P5OV8",
-authDomain: "gym-tracker-250404.firebaseapp.com",
-projectId: "gym-tracker-250404",
-storageBucket: "gym-tracker-250404.firebasestorage.app",
-messagingSenderId: "329414953125",
-appId: "1:329414953125:web:f33c926a5c834802ada54c"
+const firebaseConfig={
+ apiKey:"AIzaSyAC8XS96Tg5157sugIvtMhJ-6P5m9P5OV8",
+ authDomain:"gym-tracker-250404.firebaseapp.com",
+ projectId:"gym-tracker-250404",
+ storageBucket:"gym-tracker-250404.firebasestorage.app",
+ messagingSenderId:"329414953125",
+ appId:"1:329414953125:web:f33c926a5c834802ada54c"
 };
-
-const configured = !Object.values(firebaseConfig)
-.some(v => String(v).startsWith("PASTE_"));
-
+const configured=!Object.values(firebaseConfig).some(v=>String(v).startsWith("PASTE_"));
 let auth,db,currentUser;
-let state = {split:[],records:[]};
-
-const $ = id => document.getElementById(id);
-
-function message(id,text,error=false){
-const el=$(id);
-el.textContent=text;
-el.classList.remove("hidden","error");
-if(error)el.classList.add("error");
+let state={split:[],records:[],completedGoals:[]};
+let pending=[];
+const $=id=>document.getElementById(id);
+function message(id,text,error=false){const el=$(id);el.textContent=text;el.classList.remove("hidden","error");if(error)el.classList.add("error");}
+function hideMessage(id){$(id).classList.add("hidden");}
+function localDate(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
+function showTab(name){document.querySelectorAll(".tabPage").forEach(x=>x.classList.add("hidden"));$(name).classList.remove("hidden");document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));if(name==="records")renderRecords();if(name==="goals")renderGoals();}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+function ready(){if(!configured){message("authMessage","Firebase setup is required. Add your Firebase configuration.",true);return false;}return true;}
+if(configured){const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);}
+function normalizeExercise(e){
+ if(Array.isArray(e.setDetails))return {...e,setDetails:e.setDetails.map(s=>({weight:Number(s.weight)||0,reps:Number(s.reps)||0}))};
+ const count=Math.max(1,Number(e.sets)||1);
+ return {...e,setDetails:Array.from({length:count},()=>({weight:Number(e.weight)||0,reps:Number(e.reps)||0}))};
 }
-
-function showTab(name){
-document.querySelectorAll(".tabPage").forEach(x=>x.classList.add("hidden"));
-$(name).classList.remove("hidden");
-
-document.querySelectorAll(".tab").forEach(x=>{
-x.classList.toggle("active",x.dataset.tab===name);
-});
+function normalizeState(data){
+ return {split:Array.isArray(data.split)?data.split:[],records:Array.isArray(data.records)?data.records.map(r=>({...r,exercises:Array.isArray(r.exercises)?r.exercises.map(normalizeExercise):[]})):[],completedGoals:Array.isArray(data.completedGoals)?data.completedGoals:[]};
 }
-
-document.querySelectorAll(".tab").forEach(b=>{
-b.addEventListener("click",()=>showTab(b.dataset.tab));
-});
-
-function ready(){
-if(!configured){
-message("authMessage","Firebase setup is required. Add your Firebase configuration.",true);
-return false;
-}
-return true;
-}
-
-if(configured){
-const app=initializeApp(firebaseConfig);
-auth=getAuth(app);
-db=getFirestore(app);
-}
-
 async function loadData(){
-const ref=doc(db,"users",currentUser.uid);
-const snap=await getDoc(ref);
-
-state=snap.exists()
-? {split:snap.data().split||[],records:snap.data().records||[]}
-: {split:[],records:[]};
-
-render();
+ const snap=await getDoc(doc(db,"users",currentUser.uid));
+ state=snap.exists()?normalizeState(snap.data()):{split:[],records:[],completedGoals:[]};
+ render();
 }
-
 async function saveData(){
-await setDoc(doc(db,"users",currentUser.uid),{
-email:currentUser.email||"",
-displayName:currentUser.displayName||"",
-split:state.split,
-records:state.records,
-updatedAt:serverTimestamp()
-},{merge:true});
-
-render();
+ await setDoc(doc(db,"users",currentUser.uid),{email:currentUser.email||"",displayName:currentUser.displayName||"",split:state.split,records:state.records,completedGoals:state.completedGoals||[],updatedAt:serverTimestamp()},{merge:true});
+ render();
 }
-
-function escapeHtml(s){
-return String(s??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
-}[c]));
-}
-
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function exerciseSets(e){return normalizeExercise(e).setDetails||[];}
 function render(){
-
-$("sessionCount").textContent=state.records.length;
-
-$("exerciseCount").textContent=
-state.records.reduce((n,r)=>n+(r.exercises||[]).length,0);
-
-const latest=[...state.records]
-.sort((a,b)=>b.date.localeCompare(a.date))[0];
-
-$("latestWorkout").textContent=latest?.day||"—";
-$("latestDate").textContent=latest?.date||"No records yet";
-
-$("splitList").innerHTML="";
-$("workoutDay").innerHTML="";
-
-state.split.forEach((d,i)=>{
-
-const div=document.createElement("div");
-div.className="item";
-
-div.innerHTML=`
-<span>${escapeHtml(d)}</span>
-<button class="danger" data-remove="${i}">Remove</button>
-`;
-
-$("splitList").append(div);
-
-const op=document.createElement("option");
-op.value=d;
-op.textContent=d;
-
-$("workoutDay").append(op);
-});
-
-$("splitList").querySelectorAll("[data-remove]").forEach(b=>{
-b.onclick=async()=>{
-state.split.splice(+b.dataset.remove,1);
-await saveData();
-};
-});
-
-$("recordList").innerHTML="";
-
-[...state.records]
-.sort((a,b)=>b.date.localeCompare(a.date))
-.forEach(r=>{
-
-const div=document.createElement("div");
-div.className="item";
-
-div.innerHTML=`
-<div>
-<b>${escapeHtml(r.day)}</b>
-<small>
-${escapeHtml(r.date)} ·
-${(r.exercises||[]).map(e=>
-escapeHtml(e.name)+" "+e.weight+"kg × "+e.reps+" reps"
-).join(" | ")}
-</small>
-${r.notes?`<small>${escapeHtml(r.notes)}</small>`:""}
-</div>
-<button class="danger" data-id="${r.id}">Delete</button>
-`;
-
-$("recordList").append(div);
-});
-
-$("recordList").querySelectorAll("[data-id]").forEach(b=>{
-b.onclick=async()=>{
-state.records=state.records.filter(r=>r.id!==b.dataset.id);
-await saveData();
-};
-});
+ $("sessionCount").textContent=state.records.length;
+ const all=state.records.flatMap(r=>r.exercises||[]);
+ $("exerciseCount").textContent=all.length;
+ $("setCount").textContent=all.reduce((n,e)=>n+exerciseSets(e).length,0);
+ const latest=[...state.records].sort((a,b)=>b.date.localeCompare(a.date))[0];
+ $("latestWorkout").textContent=latest?.day||"—";$("latestDate").textContent=latest?.date||"No records yet";
+ $("splitList").innerHTML="";$("workoutDay").innerHTML="";
+ state.split.forEach((d,i)=>{const div=document.createElement("div");div.className="item itemhead";div.innerHTML=`<b>${esc(d)}</b><button class="danger small" data-remove="${i}">Remove</button>`;$("splitList").append(div);const op=document.createElement("option");op.value=d;op.textContent=d;$("workoutDay").append(op);});
+ $("splitList").querySelectorAll("[data-remove]").forEach(b=>b.onclick=async()=>{state.split.splice(+b.dataset.remove,1);await saveData();});
+ const recent=[...state.records].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
+ $("recentActivity").innerHTML=recent.length?recent.map(r=>`<div class="item"><b>${esc(r.day)}</b><small class="muted">${esc(r.date)} · ${(r.exercises||[]).length} exercises</small></div>`).join(""):'<p class="muted">No workouts logged yet.</p>';
+ const oldDay=$("recordMuscle").value;$("recordMuscle").innerHTML='<option value="">All workout days</option>'+state.split.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join("");$("recordMuscle").value=oldDay;
+ const oldExercise=$("progressExercise").value;const names=[...new Set(all.map(e=>e.name).filter(Boolean))].sort();$("progressExercise").innerHTML='<option value="">Choose exercise</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");$("progressExercise").value=names.includes(oldExercise)?oldExercise:"";
+ renderRecords();renderGoals();
 }
-
-// GOOGLE LOGIN
-
-$("googleBtn").onclick=async()=>{
-if(!ready())return;
-try{
-await signInWithPopup(auth,new GoogleAuthProvider());
-}catch(e){
-message("authMessage",e.message,true);
+function createSetRow(index,weight="",reps=""){
+ const row=document.createElement("div");row.className="setrow";
+ row.innerHTML=`<span class="setnum">${index}</span><input type="number" min="0" step="0.5" placeholder="kg" value="${weight}" class="setWeight" aria-label="Set ${index} weight"><input type="number" min="0" step="1" placeholder="reps" value="${reps}" class="setReps" aria-label="Set ${index} reps"><span></span>`;
+ $("setRows").append(row);
 }
-};
-
-// EMAIL SIGNUP
-
-$("signupBtn").onclick=async()=>{
-if(!ready())return;
-try{
-const cred=await createUserWithEmailAndPassword(
-auth,$("email").value,$("password").value
-);
-
-await sendEmailVerification(cred.user);
-
-message("authMessage","Account created. Please verify your email.");
-}catch(e){
-message("authMessage",e.message,true);
-}
-};
-
-// EMAIL LOGIN
-
-$("loginBtn").onclick=async()=>{
-if(!ready())return;
-try{
-await signInWithEmailAndPassword(
-auth,$("email").value,$("password").value
-);
-}catch(e){
-message("authMessage",e.message,true);
-}
-};
-
-// PASSWORD RESET
-
-$("resetBtn").onclick=async()=>{
-if(!ready())return;
-try{
-await sendPasswordResetEmail(auth,$("email").value);
-message("authMessage","Password reset email sent.");
-}catch(e){
-message("authMessage",e.message,true);
-}
-};
-
-// SIGN OUT
-
-$("signOut").onclick=()=>signOut(auth);
-
-// ADD WORKOUT DAY
-
-$("addDay").onclick=async()=>{
-const v=$("dayName").value.trim();
-
-if(v&&!state.split.includes(v)){
-state.split.push(v);
-$("dayName").value="";
-await saveData();
-}
-};
-
-// SAVE WORKOUT
-
+function resetExerciseForm(){ $("exerciseName").value="";$("notes").value="";$("setRows").innerHTML="";createSetRow(1);createSetRow(2);createSetRow(3); }
+$("addSet").onclick=()=>createSetRow($("setRows").children.length+1);
+$("removeSet").onclick=()=>{if($("setRows").children.length>1)$("setRows").lastElementChild.remove();};
+$("clearExercise").onclick=resetExerciseForm;
+$("addDay").onclick=async()=>{const v=$("dayName").value.trim();if(v&&!state.split.includes(v)){state.split.push(v);$("dayName").value="";await saveData();}else if(!v)message("appMessage","Enter a workout day name.",true);};
 $("saveWorkout").onclick=async()=>{
-
-const date=$("workoutDate").value;
-const day=$("workoutDay").value;
-const name=$("exerciseName").value.trim();
-
-if(!date||!day||!name){
-message("appMessage","Choose a date and workout day, and enter an exercise name.",true);
-return;
-}
-
-const ex={
-name,
-weight:Number($("weight").value||0),
-reps:Number($("reps").value||0),
-sets:Number($("sets").value||1)
+ const date=$("workoutDate").value,day=$("workoutDay").value,name=$("exerciseName").value.trim();
+ if(!date||!day||!name){message("appMessage","Choose a date and workout day, and enter an exercise name.",true);return;}
+ const rows=[...$("setRows").children];
+ const setDetails=rows.map(row=>({weight:Number(row.querySelector(".setWeight").value),reps:Number(row.querySelector(".setReps").value)}));
+ if(setDetails.some(s=>!Number.isFinite(s.weight)||!Number.isFinite(s.reps)||s.weight<0||s.reps<1)){message("appMessage","Enter a valid weight and at least 1 rep for every set.",true);return;}
+ let rec=state.records.find(r=>r.date===date&&r.day===day);
+ if(!rec){rec={id:crypto.randomUUID(),date,day,exercises:[],notes:""};state.records.push(rec);}
+ rec.exercises.push({name,setDetails});
+ if($("notes").value.trim())rec.notes=$("notes").value.trim();
+ try{await saveData();resetExerciseForm();message("appMessage","Exercise and all set details saved.");}
+ catch(e){message("appMessage","Could not save: "+e.message,true);}
 };
-
-let rec=state.records.find(r=>r.date===date&&r.day===day);
-
-if(!rec){
-rec={
-id:crypto.randomUUID(),
-date,
-day,
-exercises:[],
-notes:$("notes").value.trim()
-};
-state.records.push(rec);
+function renderRecords(){
+ const q=$("recordSearch").value.trim().toLowerCase(),day=$("recordMuscle").value,from=$("recordFrom").value,to=$("recordTo").value;
+ let count=0;const filtered=[...state.records].sort((a,b)=>b.date.localeCompare(a.date)).filter(r=>(!day||r.day===day)&&(!from||r.date>=from)&&(!to||r.date<=to)).map(r=>({...r,exercises:(r.exercises||[]).filter(e=>!q||e.name.toLowerCase().includes(q)||r.day.toLowerCase().includes(q))})).filter(r=>r.exercises.length);
+ $("recordSummary").textContent=`${filtered.length} workout session(s) shown`;
+ $("recordList").innerHTML=filtered.length?filtered.map(r=>{count+=r.exercises.length;return `<div class="item"><div class="itemhead"><div><b>${esc(r.day)}</b><small class="muted">${esc(r.date)}</small></div><button class="danger small" data-delete="${esc(r.id)}">Delete session</button></div>${r.exercises.map(e=>`<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><b>${esc(e.name)}</b><table><thead><tr><th>Set</th><th>Weight</th><th>Reps</th></tr></thead><tbody>${exerciseSets(e).map((s,i)=>`<tr><td>${i+1}</td><td>${s.weight} kg</td><td>${s.reps}</td></tr>`).join("")}</tbody></table></div>`).join("")}${r.notes?`<small class="muted">Notes: ${esc(r.notes)}</small>`:""}</div>`;}).join(""):'<p class="muted">No matching records. Log a workout to see it here.</p>';
+ $("recordList").querySelectorAll("[data-delete]").forEach(b=>b.onclick=async()=>{if(confirm("Delete this entire workout session?")){state.records=state.records.filter(r=>r.id!==b.dataset.delete);await saveData();}});
+ renderProgress();
 }
-
-rec.exercises.push(ex);
-
-if($("notes").value.trim()){
-rec.notes=$("notes").value.trim();
+function renderProgress(){
+ const name=$("progressExercise").value;if(!name){$("progressChart").innerHTML='<p class="muted">Choose an exercise to view progress.</p>';return;}
+ const points=[];state.records.forEach(r=>(r.exercises||[]).filter(e=>e.name===name).forEach(e=>{const best=Math.max(0,...exerciseSets(e).map(s=>Number(s.weight)||0));points.push({date:r.date,weight:best});}));
+ points.sort((a,b)=>a.date.localeCompare(b.date));
+ if(!points.length){$("progressChart").innerHTML='<p class="muted">No data for this exercise.</p>';return;}
+ const max=Math.max(1,...points.map(p=>p.weight));
+ $("progressChart").innerHTML=points.map(p=>`<div style="margin:12px 0"><div class="itemhead"><span>${esc(p.date)}</span><b>${p.weight} kg</b></div><div class="barwrap"><div class="bar" style="width:${Math.max(2,p.weight/max*100)}%"></div></div></div>`).join("");
 }
-
-await saveData();
-
-$("exerciseName").value="";
-$("weight").value="";
-$("reps").value="";
-
-message("appMessage","Workout saved to your private account.");
-};
-
-// DOWNLOAD BACKUP
-
-$("backupBtn").onclick=()=>{
-
-const blob=new Blob([
-JSON.stringify({
-version:1,
-split:state.split,
-records:state.records
-},null,2)
-],{type:"application/json"});
-
-const a=document.createElement("a");
-a.href=URL.createObjectURL(blob);
-a.download="gym-progress-backup.json";
-a.click();
-
-URL.revokeObjectURL(a.href);
-};
-
-// RESTORE BACKUP
-
-$("restoreFile").onchange=async e=>{
-
-const f=e.target.files[0];
-if(!f)return;
-
-try{
-
-const data=JSON.parse(await f.text());
-
-if(!Array.isArray(data.split)||!Array.isArray(data.records)){
-throw Error("Invalid backup file");
+function latestExerciseHistory(name){
+ const items=[];state.records.forEach(r=>(r.exercises||[]).filter(e=>e.name.toLowerCase()===name.toLowerCase()).forEach(e=>items.push({date:r.date,sets:exerciseSets(e)})));
+ return items.sort((a,b)=>b.date.localeCompare(a.date));
 }
-
-if(!confirm("Replace your current split and records with this backup?"))return;
-
-state={
-split:data.split,
-records:data.records
-};
-
-await saveData();
-
-message("appMessage","Backup restored.");
-
-}catch(err){
-message("appMessage",err.message,true);
-}
-
-e.target.value="";
-};
-
-// DEFAULT DATE
-
-$("workoutDate").value=new Date().toISOString().slice(0,10);
-
-// AUTH STATE
-
-if(configured){
-
-onAuthStateChanged(auth,async user=>{
-
-currentUser=user;
-
-if(user){
-
-$("authView").classList.add("hidden");
-$("appView").classList.remove("hidden");
-$("signOut").classList.remove("hidden");
-
-$("userLabel").textContent=user.email||user.displayName||"Signed in";
-
-$("welcome").textContent=
-"Welcome, "+(user.displayName||user.email||"athlete");
-
-try{
-await loadData();
-}catch(e){
-message("appMessage","Could not load cloud data: "+e.message,true);
-}
-
-}else{
-
-$("authView").classList.remove("hidden");
-$("appView").classList.add("hidden");
-$("signOut").classList.add("hidden");
-$("userLabel").textContent="Not signed in";
-
-}
-
-});
-
-}
-
-</script>
-</body>
-</html>
+function renderGoals(){
+ const names=[...new Set(state.records.flatMap(r=>(r.exercises||[]).map(e=>e.name)).filter(Boolean))];
+ const goals=[];
+ names.forEach(name=>{
+  const history=latestExerciseHistory(name);if(!history.length)return;
+  const last=history[0],sets=last.sets;if(!sets.length)return;
+  const allAtTarget=sets.every(s=>s.reps>=12);
+  let target;
+  if(allAtTarget){target="Repeat with controlled technique; if all sets feel comfortable, discuss a small load increase with your coach.";}
+  else{target="Aim for 1 more rep on one or more sets at the same weight, wh
