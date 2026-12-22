@@ -42,7 +42,7 @@ button.primary{background:var(--accent);color:#17220b;border:0;border-radius:10p
 button.secondary{background:var(--panel2);color:white;border:1px solid var(--border);border-radius:10px;padding:11px 14px}
 button.danger{background:#4a1e2b;color:#fecdd3;border:0;border-radius:9px;padding:9px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.row>*{flex:1}
+.row>*{flex:1;min-width:0}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .stat{background:var(--panel2);padding:15px;border-radius:13px}
 .stat strong{font-size:24px;display:block;color:var(--accent);margin-top:7px}
@@ -88,43 +88,52 @@ background:var(--accent);color:#17220b;padding:11px 17px;
 border-radius:9px;z-index:50;display:none;font-weight:bold;
 }
 
-/* WORKOUT HISTORY GRAPHICS */
+/* WORKOUT HISTORY */
 
 .history-stats{
 display:grid;
 grid-template-columns:repeat(3,minmax(0,1fr));
 gap:8px;
-margin:18px 0;
+margin:15px 0;
 }
 .history-stats .stat{
-padding:12px 8px;
+padding:12px 5px;
 text-align:center;
 font-size:12px;
 }
 .history-stats .stat strong{font-size:21px}
 
+.history-month{
+margin:15px 0;
+padding:12px;
+background:var(--panel2);
+border-radius:12px;
+}
+.history-month-title{
+font-size:15px;
+font-weight:bold;
+margin-bottom:10px;
+}
 .history-calendar{
 display:grid;
 grid-template-columns:repeat(7,minmax(0,1fr));
 gap:5px;
-margin-top:12px;
 }
 .calendar-heading{
 text-align:center;
 color:var(--muted);
 font-size:11px;
-padding:7px 0;
+padding:6px 0;
 }
 .calendar-day{
-min-height:42px;
-border-radius:9px;
-background:var(--panel2);
+min-height:40px;
+border-radius:8px;
+background:#25344c;
 display:flex;
 align-items:center;
 justify-content:center;
 flex-direction:column;
-font-size:13px;
-position:relative;
+font-size:12px;
 }
 .calendar-day.empty{background:transparent}
 .calendar-day.workout-day{
@@ -134,6 +143,7 @@ color:var(--accent);
 font-weight:bold;
 }
 .calendar-day.today{outline:1px solid white}
+.calendar-day.outside-range{opacity:.35}
 .calendar-day small{font-size:9px;margin-top:2px}
 
 .donut-wrap{
@@ -178,8 +188,8 @@ flex-shrink:0;
 }
 
 @media(max-width:380px){
-.history-stats .stat strong{font-size:18px}
-.calendar-day{min-height:36px;font-size:11px}
+.history-stats .stat strong{font-size:17px}
+.calendar-day{min-height:35px;font-size:11px}
 }
 
 @media(min-width:650px){
@@ -251,64 +261,12 @@ flex-shrink:0;
 </div>
 </div>
 
-<!-- GRAPHICAL WORKOUT HISTORY -->
+<!-- UPDATED WORKOUT HISTORY -->
 
 <div class="card">
-
 <h3>Workout History</h3>
 
-<div class="row" style="align-items:center">
-<button class="secondary" onclick="changeHistoryMonth(-1)">← Previous</button>
-<h3 id="historyMonthLabel" style="text-align:center;margin:0">Month</h3>
-<button class="secondary" onclick="changeHistoryMonth(1)">Next →</button>
-</div>
-
-<div class="history-stats">
-<div class="stat">
-Sessions
-<strong id="monthSessions">0</strong>
-</div>
-<div class="stat">
-Workout Days
-<strong id="monthDays">0</strong>
-</div>
-<div class="stat">
-Total Sets
-<strong id="monthSets">0</strong>
-</div>
-</div>
-
-<hr>
-
-<h3>Monthly Calendar</h3>
-<p class="muted">Your workout days are highlighted in green.</p>
-<div class="history-calendar" id="historyCalendar"></div>
-
-<hr>
-
-<h3>Weekly Activity</h3>
-<p class="muted">Workout sessions by weekday this month.</p>
-<canvas id="weeklyChart" width="700" height="220"></canvas>
-
-<hr>
-
-<h3>Muscle Group Distribution</h3>
-<p class="muted">Distribution of exercises logged this month.</p>
-<div class="donut-wrap">
-<div id="muscleDonut"></div>
-<div id="muscleLegend"></div>
-</div>
-
-<hr>
-
-<h3>Workout Progress</h3>
-<p class="muted">Your workout sessions over the last six months.</p>
-<canvas id="progressChart" width="700" height="230"></canvas>
-
-<hr>
-
 <h3>Custom Date Filter</h3>
-
 <div class="row">
 <div>
 <label>From Date</label>
@@ -320,9 +278,47 @@ Total Sets
 </div>
 </div>
 
-<button class="secondary" onclick="renderWorkoutHistory()" style="margin-top:10px">Apply Dates</button>
+<div class="row" style="margin-top:10px">
+<button class="primary" onclick="applyHistoryFilter()">Apply Dates</button>
+<button class="secondary" onclick="resetHistoryFilter()">Reset Dates</button>
+</div>
+
 <p class="muted" id="historySummary"></p>
 
+<hr>
+
+<div class="history-stats">
+<div class="stat">Sessions<strong id="monthSessions">0</strong></div>
+<div class="stat">Workout Days<strong id="monthDays">0</strong></div>
+<div class="stat">Total Sets<strong id="monthSets">0</strong></div>
+</div>
+
+<hr>
+
+<h3>Workout Calendar</h3>
+<p class="muted">All months within your selected date range. Green dates indicate workouts.</p>
+<div id="historyCalendar"></div>
+
+<hr>
+
+<h3>Weekly Activity</h3>
+<p class="muted">Workout sessions by weekday in the selected period.</p>
+<canvas id="weeklyChart" width="700" height="220"></canvas>
+
+<hr>
+
+<h3>Muscle Group Distribution</h3>
+<p class="muted">Exercise distribution in the selected period.</p>
+<div class="donut-wrap">
+<div id="muscleDonut"></div>
+<div id="muscleLegend"></div>
+</div>
+
+<hr>
+
+<h3>Workout Progress</h3>
+<p class="muted">Monthly workout sessions within the selected period.</p>
+<canvas id="progressChart" width="700" height="230"></canvas>
 </div>
 
 <div class="card">
@@ -341,7 +337,6 @@ Total Sets
 <!-- MY SPLIT -->
 
 <section id="tab-split" class="hidden">
-
 <div class="card">
 <h2>My Split</h2>
 <p class="muted">Create your own rotating workout schedule.</p>
@@ -355,9 +350,7 @@ Total Sets
 <option value="workout">Sunday - Continue Workout</option>
 </select>
 
-<p class="muted">
-Your workout days will automatically rotate in the order you create them.
-</p>
+<p class="muted">Your workout days will automatically rotate in the order you create them.</p>
 
 <hr>
 
@@ -371,7 +364,6 @@ Select muscle groups to create a workout name.
 </p>
 
 <button class="primary" style="width:100%;margin-top:15px" onclick="saveSplit()">Save Workout Day</button>
-
 <button class="secondary hidden" id="cancelSplitEdit" style="width:100%;margin-top:8px" onclick="cancelSplitEdit()">Cancel editing</button>
 </div>
 
@@ -380,7 +372,6 @@ Select muscle groups to create a workout name.
 <p class="muted">The order below determines Day 1, Day 2, Day 3 and so on.</p>
 <div id="splitList"></div>
 </div>
-
 </section>
 
 <!-- LOG WORKOUT -->
@@ -552,6 +543,8 @@ $("toast").style.display="block";
 setTimeout(()=>$("toast").style.display="none",2600);
 }
 
+/* AUTHENTICATION */
+
 window.showLogin=()=>{
 $("loginForm").classList.remove("hidden");
 $("signupForm").classList.add("hidden");
@@ -596,7 +589,6 @@ try{await signOut(auth)}catch(e){toast(e.message)}
 
 onAuthStateChanged(auth,async currentUser=>{
 user=currentUser;
-
 if(user){
 $("authScreen").classList.add("hidden");
 $("app").classList.remove("hidden");
@@ -608,16 +600,13 @@ $("app").classList.add("hidden");
 }
 });
 
+/* DATA */
+
 async function loadData(){
-
 try{
-
 const snap=await getDoc(doc(db,"users",user.uid));
-
 if(snap.exists()){
-
 const data=snap.data();
-
 state={
 split:Array.isArray(data.split)?data.split:[],
 records:Array.isArray(data.records)?data.records:[],
@@ -625,54 +614,33 @@ completedGoals:Array.isArray(data.completedGoals)?data.completedGoals:[],
 rotationStart:data.rotationStart||localDate(),
 sundayMode:data.sundayMode||"rest"
 };
-
 }
-
 normalizeSplits();
-
 $("rotationStart").value=state.rotationStart;
 $("sundayMode").value=state.sundayMode;
-
 renderAll();
-
 }catch(e){
-
 toast("Could not load data: "+e.message);
-
 }
-
 }
 
 function normalizeSplits(){
-
 state.split=state.split.map((s,i)=>{
-
 if(typeof s==="string"){
-return{
-id:"old"+i,
-name:s,
-muscles:[]
-};
+return{id:"old"+i,name:s,muscles:[]};
 }
-
 const muscles=Array.isArray(s.muscles)?s.muscles:[];
-
 return{
 id:s.id||("split"+i),
 name:muscles.length?muscles.join(" + "):(s.name||"Workout"),
 muscles
 };
-
 });
-
 }
 
 async function saveData(){
-
 if(!user)return;
-
 try{
-
 await setDoc(doc(db,"users",user.uid),{
 email:user.email||"",
 displayName:user.displayName||"",
@@ -683,55 +651,40 @@ rotationStart:state.rotationStart,
 sundayMode:state.sundayMode,
 updatedAt:new Date().toISOString()
 },{merge:true});
-
 }catch(e){
-
 toast("Save failed: "+e.message);
-
 }
-
 }
 
 function renderAll(){
-
 renderMuscleOptions();
 renderSplitList();
 renderWorkoutDayOptions();
 renderDashboard();
 renderRecords();
 renderGoals();
-
 }
 
 /* NAVIGATION */
 
 window.showTab=name=>{
-
 activeTab=name;
-
 document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
-
 $("tab-"+name).classList.remove("hidden");
-
 document.querySelectorAll(".nav button").forEach(b=>{
 b.classList.toggle("active",b.dataset.tab===name);
 });
-
 $("topbarTitle").classList.toggle("hidden",name!=="dashboard");
-
 if(name==="dashboard")renderDashboard();
 if(name==="records")renderRecords();
 if(name==="goals")renderGoals();
 if(name==="log")renderWorkoutDayOptions();
-
 window.scrollTo({top:0,behavior:"smooth"});
-
 };
 
 /* SWIPE NAVIGATION */
 
 const tabOrder=["dashboard","split","log","records","timer","goals"];
-
 let touchStartX=0,touchStartY=0;
 
 document.addEventListener("touchstart",e=>{
@@ -740,456 +693,268 @@ touchStartY=e.changedTouches[0].screenY;
 },{passive:true});
 
 document.addEventListener("touchend",e=>{
-
 if(!user)return;
-
 if(e.target.closest("input,textarea,select,button,.nav"))return;
-
 const dx=e.changedTouches[0].screenX-touchStartX;
 const dy=e.changedTouches[0].screenY-touchStartY;
-
 if(Math.abs(dx)<75||Math.abs(dx)<Math.abs(dy)*1.3)return;
-
 const i=tabOrder.indexOf(activeTab);
 const next=dx<0?i+1:i-1;
-
 if(next>=0&&next<tabOrder.length)showTab(tabOrder[next]);
-
 },{passive:true});
 
 /* SPLIT */
 
 function renderMuscleOptions(){
-
 $("muscleOptions").innerHTML=muscleData.map(m=>`
-
 <div class="muscle" data-muscle="${m.name}" onclick="toggleMuscle(this)">
-
 <img src="${muscleImage(m.name,m.color)}" alt="${m.name}">
-
 <strong>${m.name}</strong>
-
 <span class="muted">Tap to select</span>
-
 </div>
-
 `).join("");
-
 }
 
 window.toggleMuscle=el=>{
-
 el.classList.toggle("selected");
-
 updateSplitPreview();
-
 };
 
 function getSelectedMuscles(){
-
 return [...document.querySelectorAll("#muscleOptions .selected")]
 .map(el=>el.dataset.muscle);
-
 }
 
 function updateSplitPreview(){
-
 const muscles=getSelectedMuscles();
-
 $("splitNamePreview").textContent=muscles.length?
 "Workout name: "+muscles.join(" + "):
 "Select muscle groups to create a workout name.";
-
 }
 
 window.saveSplit=async()=>{
-
 const muscles=getSelectedMuscles();
-
 if(!muscles.length)return toast("Select at least one muscle group");
-
 const name=muscles.join(" + ");
-
-const item={
-id:editingSplit||("s"+Date.now()),
-name,
-muscles
-};
+const item={id:editingSplit||("s"+Date.now()),name,muscles};
 
 if(editingSplit){
-
 const index=state.split.findIndex(x=>x.id===editingSplit);
-
 if(index>=0)state.split[index]=item;
-
 }else{
-
 state.split.push(item);
-
 }
 
 editingSplit=null;
-
 clearSplitForm();
-
 renderAll();
-
 await saveData();
-
 toast("Workout day saved");
-
 };
 
 window.editSplit=id=>{
-
 const item=state.split.find(x=>x.id===id);
-
 if(!item)return;
-
 editingSplit=id;
-
 document.querySelectorAll("#muscleOptions .muscle").forEach(el=>{
 el.classList.toggle("selected",item.muscles.includes(el.dataset.muscle));
 });
-
 updateSplitPreview();
-
 $("cancelSplitEdit").classList.remove("hidden");
-
 showTab("split");
-
 };
 
 function clearSplitForm(){
-
 editingSplit=null;
-
 document.querySelectorAll("#muscleOptions .muscle").forEach(el=>{
 el.classList.remove("selected");
 });
-
 updateSplitPreview();
-
 $("cancelSplitEdit").classList.add("hidden");
-
 }
 
 window.cancelSplitEdit=()=>{
-
 clearSplitForm();
-
 };
 
 window.deleteSplit=async id=>{
-
 if(!confirm("Delete this workout day?"))return;
-
 state.split=state.split.filter(x=>x.id!==id);
-
 renderAll();
-
 await saveData();
-
 toast("Workout day deleted");
-
 };
 
 function renderSplitList(){
-
 $("splitList").innerHTML=state.split.length?
-
 state.split.map((s,i)=>`
-
 <div class="record">
-
 <h4>Day ${i+1}: ${escapeHTML(s.name)}</h4>
-
 <p class="muted">Muscles: ${s.muscles.map(escapeHTML).join(", ")}</p>
-
 <button class="secondary" onclick="editSplit('${s.id}')">Edit</button>
-
 <button class="danger" onclick="deleteSplit('${s.id}')">Delete</button>
-
 </div>
-
 `).join("")
-
 :"<p class='muted'>No workout days added yet.</p>";
-
 }
 
 /* ROTATION SETTINGS */
 
 $("rotationStart").addEventListener("change",async()=>{
-
 state.rotationStart=$("rotationStart").value||localDate();
-
 await saveData();
-
 renderWorkoutDayOptions();
-
 });
 
 $("sundayMode").addEventListener("change",async()=>{
-
 state.sundayMode=$("sundayMode").value;
-
 await saveData();
-
 renderWorkoutDayOptions();
-
 });
 
 /* DATE HELPERS */
 
 function localDate(){
-
 const d=new Date();
-
 return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-
 }
 
 function dateDifference(a,b){
-
 const first=new Date(a+"T12:00:00");
 const second=new Date(b+"T12:00:00");
-
 return Math.round((second-first)/86400000);
-
 }
 
 /* ROTATING WORKOUT DAY */
 
 function getRotatingWorkout(date){
-
 if(!date||!state.split.length)return null;
-
 const start=state.rotationStart||localDate();
-
 const difference=dateDifference(start,date);
-
 if(difference<0)return null;
 
 let workoutCount=0;
-
 for(let i=0;i<=difference;i++){
-
 const current=new Date(start+"T12:00:00");
-
 current.setDate(current.getDate()+i);
-
-const weekday=current.getDay();
-
-if(weekday===0&&state.sundayMode==="rest"){
-
-continue;
-
-}
-
+if(current.getDay()===0&&state.sundayMode==="rest")continue;
 workoutCount++;
-
 }
 
 const selectedDate=new Date(date+"T12:00:00");
-
-if(selectedDate.getDay()===0&&state.sundayMode==="rest"){
-
-return null;
-
-}
+if(selectedDate.getDay()===0&&state.sundayMode==="rest")return null;
 
 const index=(workoutCount-1)%state.split.length;
-
 return state.split[index];
-
 }
 
 function renderWorkoutDayOptions(){
-
-if(!$("workoutDate").value){
-
-$("workoutDate").value=localDate();
-
-}
-
+if(!$("workoutDate").value)$("workoutDate").value=localDate();
 const date=$("workoutDate").value;
-
 const workout=getRotatingWorkout(date);
 
 if(workout){
-
 const index=state.split.findIndex(s=>s.id===workout.id);
-
 $("workoutDay").innerHTML=`
 <option value="${workout.id}">
 Day ${index+1}: ${escapeHTML(workout.name)}
 </option>`;
-
-$("dayMessage").textContent=
-"Scheduled workout: Day "+(index+1)+" · "+workout.name;
-
+$("dayMessage").textContent="Scheduled workout: Day "+(index+1)+" · "+workout.name;
 }else{
-
-$("workoutDay").innerHTML=
-`<option value="">No workout scheduled</option>`;
-
+$("workoutDay").innerHTML=`<option value="">No workout scheduled</option>`;
 if(!state.split.length){
-
 $("dayMessage").textContent="Create your workout rotation in My Split.";
-
 }else if(date<state.rotationStart){
-
 $("dayMessage").textContent="This date is before your rotation start date.";
-
 }else{
-
 $("dayMessage").textContent="Sunday is set as a Rest Day.";
-
 }
-
 }
-
 renderMuscleChoices();
-
 }
 
 $("workoutDate").addEventListener("change",renderWorkoutDayOptions);
 
 window.renderMuscleChoices=()=>{
-
 const split=state.split.find(s=>s.id===$("workoutDay").value);
-
 const muscles=split?split.muscles:[];
-
 $("workoutMuscle").innerHTML=muscles.length?
-
 muscles.map(m=>`<option value="${m}">${m}</option>`).join("")
-
 :`<option value="">No muscle groups assigned</option>`;
-
 selectedExercise=null;
-
 $("exerciseLogging").innerHTML="";
-
 renderExerciseGallery();
-
 };
 
 /* EXERCISE GALLERY */
 
 window.renderExerciseGallery=()=>{
-
 const muscle=$("workoutMuscle").value;
-
 const list=exerciseData[muscle]||[];
 
 $("exerciseGallery").innerHTML=list.map((name,i)=>{
-
 const selected=selectedExercise===name;
-
 return `
-
 <div class="exercise ${selected?"selected":""}" onclick="chooseExercise('${escapeJS(name)}')">
-
 <img src="${exerciseImage(name,muscle,i)}" alt="${escapeHTML(name)}">
-
 <strong>${escapeHTML(name)}</strong>
-
 <button class="${selected?"primary":"secondary"}" type="button">
 ${selected?"Selected ✓":"Select"}
 </button>
-
 </div>`;
-
 }).join("");
-
 };
 
 window.chooseExercise=name=>{
-
 selectedExercise=name;
-
 renderExerciseGallery();
 
 $("exerciseLogging").innerHTML=`
-
 <div class="exercise-block">
-
 <h3>${escapeHTML(name)}</h3>
-
 <p class="muted">Enter weight and reps for each set.</p>
-
 <div id="setRows"></div>
-
 <button class="secondary" onclick="addSet()">+ Add Set</button>
-
 </div>`;
-
 addSet();
-
 };
 
 window.addSet=()=>{
-
 const box=$("setRows");
-
 if(!box)return;
-
 const n=box.children.length+1;
-
 const div=document.createElement("div");
-
 div.className="set-row";
-
 div.innerHTML=`
-
 <span>${n}</span>
-
 <input type="number" min="0" step="0.5" placeholder="Weight kg" class="setWeight">
-
 <input type="number" min="1" placeholder="Reps" class="setReps">
-
 <button class="danger" onclick="this.parentElement.remove();renumberSets()">×</button>
-
 `;
-
 box.appendChild(div);
-
 };
 
 window.renumberSets=()=>{
-
 document.querySelectorAll("#setRows .set-row").forEach((r,i)=>{
 r.children[0].textContent=i+1;
 });
-
 };
 
 window.saveWorkout=async()=>{
-
 const date=$("workoutDate").value;
-
 const split=state.split.find(s=>s.id===$("workoutDay").value);
-
 const muscle=$("workoutMuscle").value;
 
 if(!date)return toast("Select workout date");
-
 if(!split)return toast("No workout scheduled for this date");
-
 if(!muscle)return toast("Select muscle group");
-
 if(!selectedExercise)return toast("Select an exercise");
 
 const rows=[...document.querySelectorAll("#setRows .set-row")];
 
 const setDetails=rows.map(r=>({
-
 weight:Number(r.querySelector(".setWeight").value)||0,
-
 reps:Number(r.querySelector(".setReps").value)||0
-
 })).filter(s=>s.reps>0);
 
 if(!setDetails.length)return toast("Enter reps for at least one set");
@@ -1197,99 +962,63 @@ if(!setDetails.length)return toast("Enter reps for at least one set");
 const existing=state.records.find(r=>r.date===date&&r.day===split.name);
 
 if(existing){
-
 existing.exercises.push({
 name:selectedExercise,
 muscle,
 setDetails
 });
-
 existing.notes=$("workoutNotes").value;
-
 }else{
-
 state.records.push({
-
 id:"r"+Date.now(),
-
 date,
-
 day:split.name,
-
 exercises:[{
 name:selectedExercise,
 muscle,
 setDetails
 }],
-
 notes:$("workoutNotes").value
-
 });
-
 }
 
 await saveData();
-
 $("workoutNotes").value="";
-
 $("exerciseLogging").innerHTML="";
-
 selectedExercise=null;
-
 renderExerciseGallery();
-
 renderDashboard();
-
 renderRecords();
-
 toast("Workout saved successfully!");
-
 };
 
 /* DASHBOARD */
 
 function renderDashboard(){
-
 const records=[...state.records].sort((a,b)=>b.date.localeCompare(a.date));
-
 const exercises=records.reduce((n,r)=>n+(r.exercises||[]).length,0);
-
 const sets=records.reduce((n,r)=>n+(r.exercises||[]).reduce((x,e)=>x+(e.setDetails||[]).length,0),0);
 
 $("totalSessions").textContent=records.length;
-
 $("totalExercises").textContent=exercises;
-
 $("totalSets").textContent=sets;
-
 $("latestWorkout").textContent=records[0]?.date||"-";
 
-$("recentActivity").innerHTML=records.slice(0,5).map(r=>
-
-`<div class="record">
-
+$("recentActivity").innerHTML=records.slice(0,5).map(r=>`
+<div class="record">
 <h4>${escapeHTML(r.day)}</h4>
-
 <span class="muted">${r.date} · ${(r.exercises||[]).length} exercises</span>
-
-</div>`
-
-).join("")||"<p class='muted'>No workouts recorded yet.</p>";
+</div>
+`).join("")||"<p class='muted'>No workouts recorded yet.</p>";
 
 $("dashboardGoals").innerHTML=state.completedGoals.slice(0,3).map(g=>
-
 `<div class="record">${g.done?"✓":"○"} ${escapeHTML(g.text)}</div>`
-
 ).join("")||"<p class='muted'>Add your first goal.</p>";
 
 renderWorkoutHistory();
-
 }
 
-/* GRAPHICAL WORKOUT HISTORY */
-
-let historyMonth=new Date().getMonth();
-let historyYear=new Date().getFullYear();
+/* GLOBAL DATE FILTER WORKOUT HISTORY */
 
 const graphColors=[
 "#a3e635","#60a5fa","#f472b6","#fbbf24",
@@ -1297,34 +1026,45 @@ const graphColors=[
 "#38bdf8","#fb7185"
 ];
 
-function monthRecords(){
+function getHistoryRecords(){
+const from=$("historyFrom").value;
+const to=$("historyTo").value;
 
-const month=String(historyMonth+1).padStart(2,"0");
-const prefix=historyYear+"-"+month;
+if(from&&to&&from>to)return [];
 
-return state.records.filter(r=>r.date&&r.date.startsWith(prefix));
-
+return state.records.filter(r=>
+r.date&&(!from||r.date>=from)&&(!to||r.date<=to)
+);
 }
 
-window.changeHistoryMonth=direction=>{
+window.applyHistoryFilter=()=>{
+const from=$("historyFrom").value;
+const to=$("historyTo").value;
 
-const d=new Date(historyYear,historyMonth+direction,1);
-
-historyMonth=d.getMonth();
-historyYear=d.getFullYear();
-
+if(from&&to&&from>to){
+return toast("From Date cannot be after To Date");
+}
 renderWorkoutHistory();
+};
 
+window.resetHistoryFilter=()=>{
+const today=localDate();
+const start=new Date();
+start.setDate(start.getDate()-30);
+
+$("historyFrom").value=
+start.getFullYear()+"-"+
+String(start.getMonth()+1).padStart(2,"0")+"-"+
+String(start.getDate()).padStart(2,"0");
+
+$("historyTo").value=today;
+renderWorkoutHistory();
 };
 
 function renderWorkoutHistory(){
-
-const records=monthRecords();
-
-const monthName=new Date(historyYear,historyMonth,1)
-.toLocaleString("en",{month:"long",year:"numeric"});
-
-$("historyMonthLabel").textContent=monthName;
+const records=getHistoryRecords();
+const from=$("historyFrom").value;
+const to=$("historyTo").value;
 
 const uniqueDays=new Set(records.map(r=>r.date));
 
@@ -1338,265 +1078,245 @@ $("monthSessions").textContent=records.length;
 $("monthDays").textContent=uniqueDays.size;
 $("monthSets").textContent=totalSets;
 
-/* MONTHLY CALENDAR */
+$("historySummary").textContent=
+records.length+" workout sessions · "+
+uniqueDays.size+" workout days · "+
+totalSets+" sets";
 
+drawRangeCalendar(records,from,to);
+drawWeeklyGraph(records);
+drawMuscleDonut(records);
+drawProgressGraph(records,from,to);
+}
+
+/* MULTI-MONTH CALENDAR */
+
+function drawRangeCalendar(records,from,to){
 const calendar=$("historyCalendar");
 
-const weekdays=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+if(!from&&!to){
+calendar.innerHTML="<p class='muted'>Select a date range.</p>";
+return;
+}
 
-let html=weekdays.map(d=>
-`<div class="calendar-heading">${d}</div>`
-).join("");
+const startValue=from||to;
+const endValue=to||from;
 
-const firstDay=new Date(historyYear,historyMonth,1).getDay();
+const start=new Date(startValue+"T12:00:00");
+const end=new Date(endValue+"T12:00:00");
 
-const offset=(firstDay+6)%7;
-
-const daysInMonth=new Date(historyYear,historyMonth+1,0).getDate();
+if(start>end){
+calendar.innerHTML="";
+return;
+}
 
 const counts={};
-
 records.forEach(r=>{
 counts[r.date]=(counts[r.date]||0)+1;
 });
 
 const today=localDate();
+let html="";
+
+let cursor=new Date(start.getFullYear(),start.getMonth(),1);
+const last=new Date(end.getFullYear(),end.getMonth(),1);
+
+while(cursor<=last){
+const year=cursor.getFullYear();
+const month=cursor.getMonth();
+
+const title=cursor.toLocaleString("en",{
+month:"long",year:"numeric"
+});
+
+html+=`
+<div class="history-month">
+<div class="history-month-title">${title}</div>
+<div class="history-calendar">
+`;
+
+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(day=>{
+html+=`<div class="calendar-heading">${day}</div>`;
+});
+
+const firstDay=new Date(year,month,1).getDay();
+const offset=(firstDay+6)%7;
+const days=new Date(year,month+1,0).getDate();
 
 for(let i=0;i<offset;i++){
 html+=`<div class="calendar-day empty"></div>`;
 }
 
-for(let day=1;day<=daysInMonth;day++){
-
-const date=historyYear+"-"+
-String(historyMonth+1).padStart(2,"0")+"-"+
+for(let day=1;day<=days;day++){
+const date=year+"-"+
+String(month+1).padStart(2,"0")+"-"+
 String(day).padStart(2,"0");
 
-const count=counts[date]||0;
+const inRange=date>=startValue&&date<=endValue;
+const count=inRange?(counts[date]||0):0;
 
 html+=`
-<div class="calendar-day ${count?"workout-day":""} ${date===today?"today":""}">
+<div class="calendar-day
+${count?"workout-day":""}
+${date===today?"today":""}
+${!inRange?"outside-range":""}">
 ${day}
 ${count?`<small>${count} workout${count>1?"s":""}</small>`:""}
-</div>
-`;
+</div>`;
+}
 
+html+=`
+</div>
+</div>`;
+
+cursor.setMonth(cursor.getMonth()+1);
 }
 
 calendar.innerHTML=html;
-
-/* DRAW ALL GRAPHS */
-
-drawWeeklyGraph(records);
-drawMuscleDonut(records);
-drawProgressGraph();
-
-/* CUSTOM DATE FILTER */
-
-const from=$("historyFrom").value;
-const to=$("historyTo").value;
-
-const filtered=state.records.filter(r=>
-(!from||r.date>=from)&&
-(!to||r.date<=to)
-);
-
-$("historySummary").textContent=
-filtered.length+" workout sessions in selected date range.";
-
 }
 
-/* WEEKLY ACTIVITY BAR GRAPH */
+/* WEEKLY ACTIVITY */
 
 function drawWeeklyGraph(records){
-
 const canvas=$("weeklyChart");
 const ctx=canvas.getContext("2d");
-
 ctx.clearRect(0,0,canvas.width,canvas.height);
 
 const names=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-
 const counts=[0,0,0,0,0,0,0];
 
 records.forEach(r=>{
-
 const day=new Date(r.date+"T12:00:00").getDay();
-
 counts[(day+6)%7]++;
-
 });
 
 const max=Math.max(...counts,1);
-
 const base=175;
-const chartHeight=135;
+const heightMax=135;
 const slot=canvas.width/7;
 
 names.forEach((name,i)=>{
-
-const height=counts[i]/max*chartHeight;
-
+const height=counts[i]/max*heightMax;
 const x=i*slot+slot*.2;
-
 const width=slot*.6;
 
 ctx.fillStyle="#26354e";
-
-ctx.fillRect(x,base-chartHeight,width,chartHeight);
+ctx.fillRect(x,base-heightMax,width,heightMax);
 
 ctx.fillStyle="#a3e635";
-
 ctx.fillRect(x,base-height,width,height);
 
 ctx.fillStyle="#ffffff";
 ctx.font="bold 13px Arial";
 ctx.textAlign="center";
-
 ctx.fillText(counts[i],x+width/2,base-height-8);
 
 ctx.fillStyle="#94a3b8";
 ctx.font="12px Arial";
-
 ctx.fillText(name,x+width/2,base+20);
-
 });
-
 }
 
-/* MUSCLE GROUP DONUT GRAPH */
+/* MUSCLE GROUP DISTRIBUTION */
 
 function drawMuscleDonut(records){
-
 const counts={};
 
 records.forEach(r=>(r.exercises||[]).forEach(e=>{
-
 const muscle=e.muscle||"Other";
-
 counts[muscle]=(counts[muscle]||0)+1;
-
 }));
 
 const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
-
 const total=entries.reduce((n,x)=>n+x[1],0);
 
 const donut=$("muscleDonut");
 const legend=$("muscleLegend");
 
 if(!total){
-
 donut.style.background="#26354e";
-
-legend.innerHTML="<p class='muted'>No muscle data this month.</p>";
-
+legend.innerHTML="<p class='muted'>No muscle data in this date range.</p>";
 return;
-
 }
 
 let current=0;
-
 const gradients=[];
 
 entries.forEach(([name,count],i)=>{
-
 const start=current;
-
 current+=count/total*100;
-
-gradients.push(
-`${graphColors[i%graphColors.length]} ${start}% ${current}%`
-);
-
+gradients.push(`${graphColors[i%graphColors.length]} ${start}% ${current}%`);
 });
 
 donut.style.background=`conic-gradient(${gradients.join(",")})`;
 
 legend.innerHTML=entries.map(([name,count],i)=>`
-
 <div class="legend-item">
-
 <span class="legend-color" style="background:${graphColors[i%graphColors.length]}"></span>
-
-<span>${escapeHTML(name)}: ${count}</span>
-
+<span>${escapeHTML(name)}: ${count} (${Math.round(count/total*100)}%)</span>
 </div>
-
 `).join("");
-
 }
 
-/* SIX-MONTH PROGRESS GRAPH */
+/* MONTHLY PROGRESS WITHIN SELECTED RANGE */
 
-function drawProgressGraph(){
-
+function drawProgressGraph(records,from,to){
 const canvas=$("progressChart");
 const ctx=canvas.getContext("2d");
-
 ctx.clearRect(0,0,canvas.width,canvas.height);
 
+if(!from&&!to)return;
+
+const start=new Date((from||to)+"T12:00:00");
+const end=new Date((to||from)+"T12:00:00");
+
 const months=[];
+let cursor=new Date(start.getFullYear(),start.getMonth(),1);
+const last=new Date(end.getFullYear(),end.getMonth(),1);
 
-for(let i=5;i>=0;i--){
-
-const d=new Date(historyYear,historyMonth-i,1);
-
-const year=d.getFullYear();
-const month=d.getMonth();
-
+while(cursor<=last){
+const year=cursor.getFullYear();
+const month=cursor.getMonth();
 const prefix=year+"-"+String(month+1).padStart(2,"0");
 
-const count=state.records.filter(
-r=>r.date&&r.date.startsWith(prefix)
-).length;
+const count=records.filter(r=>r.date.startsWith(prefix)).length;
 
 months.push({
-
-label:d.toLocaleString("en",{month:"short"}),
-
+label:cursor.toLocaleString("en",{month:"short",year:"2-digit"}),
 count
-
 });
 
+cursor.setMonth(cursor.getMonth()+1);
 }
 
-const max=Math.max(...months.map(m=>m.count),1);
-
-const left=35;
+const left=40;
 const right=canvas.width-20;
 const top=25;
 const bottom=175;
+const max=Math.max(...months.map(m=>m.count),1);
 
 ctx.strokeStyle="#293750";
 ctx.lineWidth=1;
 
 for(let i=0;i<4;i++){
-
 const y=top+i*(bottom-top)/3;
-
 ctx.beginPath();
 ctx.moveTo(left,y);
 ctx.lineTo(right,y);
 ctx.stroke();
-
 }
 
 const points=months.map((m,i)=>({
-
-x:left+i*(right-left)/5,
-
+x:months.length===1?(left+right)/2:
+left+i*(right-left)/(months.length-1),
 y:bottom-(m.count/max)*(bottom-top)
-
 }));
 
+if(points.length){
 ctx.beginPath();
-
 points.forEach((p,i)=>{
-
 if(i===0)ctx.moveTo(p.x,p.y);
 else ctx.lineTo(p.x,p.y);
-
 });
 
 ctx.strokeStyle="#a3e635";
@@ -1604,97 +1324,63 @@ ctx.lineWidth=3;
 ctx.stroke();
 
 points.forEach((p,i)=>{
-
 ctx.beginPath();
 ctx.arc(p.x,p.y,5,0,Math.PI*2);
-
 ctx.fillStyle="#a3e635";
 ctx.fill();
 
 ctx.fillStyle="#ffffff";
 ctx.font="12px Arial";
 ctx.textAlign="center";
-
 ctx.fillText(months[i].count,p.x,p.y-12);
 
 ctx.fillStyle="#94a3b8";
-
 ctx.fillText(months[i].label,p.x,195);
-
 });
-
+}
 }
 
 /* RECORDS */
 
 function renderRecords(){
-
 const search=($("recordSearch")?.value||"").toLowerCase();
-
 const from=$("recordFrom")?.value||"";
-
 const to=$("recordTo")?.value||"";
 
 const list=state.records.filter(r=>{
-
 const matchesDate=(!from||r.date>=from)&&(!to||r.date<=to);
-
 const matchesText=(r.day+" "+(r.exercises||[]).map(e=>e.name).join(" ")).toLowerCase().includes(search);
-
 return matchesDate&&matchesText;
-
 }).sort((a,b)=>b.date.localeCompare(a.date));
 
 $("recordsList").innerHTML=list.length?list.map(r=>`
-
 <div class="record">
-
 <h4>${escapeHTML(r.day)} · ${r.date}</h4>
-
 ${(r.exercises||[]).map(e=>`
-
 <p>
-
 <strong>${escapeHTML(e.name)}</strong>
-
 <span class="muted">(${escapeHTML(e.muscle||"")})</span><br>
-
 ${(e.setDetails||[]).map((s,i)=>`Set ${i+1}: ${s.weight} kg × ${s.reps} reps`).join("<br>")}
-
 </p>
-
 `).join("")}
-
 ${r.notes?`<p class="muted">${escapeHTML(r.notes)}</p>`:""}
-
 <button class="danger" onclick="deleteRecord('${r.id}')">Delete workout</button>
-
 </div>
-
 `).join(""):"<p class='muted'>No matching workout records.</p>";
-
 }
 
 window.deleteRecord=async id=>{
-
 if(!confirm("Delete this workout record?"))return;
-
 state.records=state.records.filter(r=>r.id!==id);
-
 await saveData();
-
 renderAll();
-
 toast("Record deleted");
-
 };
 
 /* GOALS */
 
 window.addGoal=async()=>{
-
 const text=$("goalText").value.trim();
-
 if(!text)return toast("Enter a goal");
 
 state.completedGoals.push({
@@ -1704,300 +1390,187 @@ done:false
 });
 
 $("goalText").value="";
-
 await saveData();
-
 renderGoals();
-
 renderDashboard();
-
 };
 
 window.toggleGoal=async id=>{
-
 const g=state.completedGoals.find(x=>x.id===id);
-
 if(g)g.done=!g.done;
-
 await saveData();
-
 renderGoals();
-
 renderDashboard();
-
 };
 
 window.deleteGoal=async id=>{
-
 state.completedGoals=state.completedGoals.filter(g=>g.id!==id);
-
 await saveData();
-
 renderGoals();
-
 renderDashboard();
-
 };
 
 function renderGoals(){
-
 $("goalList").innerHTML=state.completedGoals.length?
-
 state.completedGoals.map(g=>`
-
 <div class="record">
-
 <label>
-
 <input type="checkbox" style="width:auto" ${g.done?"checked":""} onchange="toggleGoal('${g.id}')">
-
 ${escapeHTML(g.text)}
-
 </label>
-
 <button class="danger" onclick="deleteGoal('${g.id}')">Delete</button>
-
 </div>
-
 `).join("")
-
 :"<p class='muted'>No goals added yet.</p>";
-
 }
 
 /* REST TIMER */
 
 function updateTimerDisplay(){
-
 const m=Math.floor(timerRemaining/60);
-
 const s=timerRemaining%60;
-
 $("timerDisplay").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
 
 const progress=timerTotal?timerRemaining/timerTotal:0;
-
 $("timerRing").style.background=`conic-gradient(var(--accent) ${progress*360}deg,#26354e 0deg)`;
-
 }
 
 window.setTimer=seconds=>{
-
 pauseTimer();
-
 timerTotal=seconds;
-
 timerRemaining=seconds;
-
 updateTimerDisplay();
-
 };
 
 window.startTimer=()=>{
-
 if(timerInterval)return;
-
 if(timerRemaining<=0){
-
 timerRemaining=timerTotal;
-
 updateTimerDisplay();
-
 }
 
 timerInterval=setInterval(()=>{
-
 timerRemaining--;
-
 updateTimerDisplay();
 
 if(timerRemaining<=0){
-
 pauseTimer();
-
 toast("Rest time completed!");
-
 if(navigator.vibrate)navigator.vibrate([200,100,200]);
-
 }
-
 },1000);
-
 };
 
 window.pauseTimer=()=>{
-
 clearInterval(timerInterval);
-
 timerInterval=null;
-
 };
 
 window.resetTimer=()=>{
-
 pauseTimer();
-
 timerRemaining=timerTotal;
-
 updateTimerDisplay();
-
 };
 
 /* IMAGE HELPERS */
 
 function svgData(svg){
-
 return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg);
-
 }
 
 /* ANATOMICAL MUSCLE ILLUSTRATIONS */
 
 function muscleImage(name,color){
-
 const backMuscles=["Back","Glutes","Triceps","Calves"];
-
 const isBack=backMuscles.includes(name);
 
 const body=`
-
 <g fill="#64748b" stroke="#cbd5e1" stroke-width="1.4">
-
 <circle cx="110" cy="19" r="10"/>
-
 <path d="M98 31 L122 31 L140 41 L150 69 L137 78 L128 56 L130 85 L140 119 L123 126 L110 91 L97 126 L80 119 L90 85 L92 56 L83 78 L70 69 L80 41Z"/>
-
 </g>`;
 
 const front={
-
-Chest:`
-<path d="M91 42 Q110 35 129 42 L136 63 Q110 76 84 63Z"/>`,
-
-Shoulders:`
-<path d="M81 40 Q68 39 70 58 L87 68 L97 43Z M139 40 Q152 39 150 58 L133 68 L123 43Z"/>`,
-
-Biceps:`
-<path d="M82 53 Q74 66 82 86 L94 82 L92 54Z M138 53 Q146 66 138 86 L126 82 L128 54Z"/>`,
-
-Triceps:`
-<path d="M82 53 Q73 68 82 88 L94 82 L92 54Z M138 53 Q147 68 138 88 L126 82 L128 54Z"/>`,
-
-Abs:`
-<path d="M96 56 L124 56 L126 91 L94 91Z"/>`,
-
-Forearms:`
-<path d="M79 77 L90 77 L94 117 L82 117Z M130 77 L141 77 L138 117 L126 117Z"/>`,
-
-Legs:`
-<path d="M91 88 L106 88 L101 124 L84 124Z M114 88 L129 88 L136 124 L119 124Z"/>`,
-
-Calves:`
-<path d="M86 101 L103 101 L100 125 L85 125Z M117 101 L134 101 L135 125 L120 125Z"/>`
-
+Chest:`<path d="M91 42 Q110 35 129 42 L136 63 Q110 76 84 63Z"/>`,
+Shoulders:`<path d="M81 40 Q68 39 70 58 L87 68 L97 43Z M139 40 Q152 39 150 58 L133 68 L123 43Z"/>`,
+Biceps:`<path d="M82 53 Q74 66 82 86 L94 82 L92 54Z M138 53 Q146 66 138 86 L126 82 L128 54Z"/>`,
+Triceps:`<path d="M82 53 Q73 68 82 88 L94 82 L92 54Z M138 53 Q147 68 138 88 L126 82 L128 54Z"/>`,
+Abs:`<path d="M96 56 L124 56 L126 91 L94 91Z"/>`,
+Forearms:`<path d="M79 77 L90 77 L94 117 L82 117Z M130 77 L141 77 L138 117 L126 117Z"/>`,
+Legs:`<path d="M91 88 L106 88 L101 124 L84 124Z M114 88 L129 88 L136 124 L119 124Z"/>`,
+Calves:`<path d="M86 101 L103 101 L100 125 L85 125Z M117 101 L134 101 L135 125 L120 125Z"/>`
 };
 
 const back={
-
-Back:`
-<path d="M96 37 Q110 31 124 37 L137 72 L110 86 L83 72Z"/>`,
-
-Glutes:`
-<path d="M88 73 Q110 66 132 73 L133 94 Q110 108 87 94Z"/>`,
-
-Triceps:`
-<path d="M82 53 Q73 68 82 88 L94 82 L92 54Z M138 53 Q147 68 138 88 L126 82 L128 54Z"/>`,
-
-Calves:`
-<path d="M86 101 L103 101 L100 125 L85 125Z M117 101 L134 101 L135 125 L120 125Z"/>`
-
+Back:`<path d="M96 37 Q110 31 124 37 L137 72 L110 86 L83 72Z"/>`,
+Glutes:`<path d="M88 73 Q110 66 132 73 L133 94 Q110 108 87 94Z"/>`,
+Triceps:`<path d="M82 53 Q73 68 82 88 L94 82 L92 54Z M138 53 Q147 68 138 88 L126 82 L128 54Z"/>`,
+Calves:`<path d="M86 101 L103 101 L100 125 L85 125Z M117 101 L134 101 L135 125 L120 125Z"/>`
 };
 
 const regions=isBack?back:front;
 
 return svgData(`
-
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 145">
-
 <rect width="220" height="145" rx="14" fill="#101c32"/>
-
 ${body}
-
 <g fill="${color}" stroke="${color}" stroke-width="1.5" opacity=".98">
-
 ${regions[name]||""}
-
 </g>
-
 <text x="110" y="141" fill="white" font-size="11" text-anchor="middle">${name}</text>
-
 </svg>
-
 `);
-
 }
 
 /* EXERCISE ILLUSTRATIONS */
 
 function exerciseImage(name,muscle,index){
-
 const colors=["#a3e635","#60a5fa","#f472b6","#fbbf24","#a78bfa","#2dd4bf"];
-
 const color=colors[index%colors.length];
 
 return svgData(`
-
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 150">
-
 <rect width="260" height="150" rx="14" fill="#101c32"/>
-
 <circle cx="130" cy="65" r="47" fill="${color}" opacity=".13"/>
-
 <g stroke="${color}" stroke-width="7" stroke-linecap="round" fill="none">
-
 <circle cx="130" cy="30" r="10" fill="${color}" stroke="none"/>
-
 <path d="M130 43 L130 83 M130 53 L95 70 M130 53 L165 70 M130 83 L105 112 M130 83 L155 112"/>
-
 <path d="M78 70 L95 70 M165 70 L182 70" stroke-width="5"/>
-
 </g>
-
 <text x="130" y="137" fill="white" font-size="12" text-anchor="middle">${escapeHTML(name)}</text>
-
 </svg>
-
 `);
-
 }
 
+/* TEXT HELPERS */
+
 function escapeHTML(s){
-
 return String(s??"").replace(/[&<>"']/g,c=>({
-
 "&":"&amp;",
 "<":"&lt;",
 ">":"&gt;",
 '"':"&quot;",
 "'":"&#39;"
-
 }[c]));
-
 }
 
 function escapeJS(s){
-
 return String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'");
-
 }
 
 /* INITIAL SETTINGS */
 
 $("workoutDate").value=localDate();
 
-$("historyTo").value=localDate();
+const historyStart=new Date();
+historyStart.setDate(historyStart.getDate()-30);
 
-$("historyFrom").value=new Date(Date.now()-30*86400000).toISOString().slice(0,10);
+$("historyFrom").value=
+historyStart.getFullYear()+"-"+
+String(historyStart.getMonth()+1).padStart(2,"0")+"-"+
+String(historyStart.getDate()).padStart(2,"0");
+
+$("historyTo").value=localDate();
 
 $("rotationStart").value=localDate();
 
