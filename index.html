@@ -332,7 +332,30 @@ font-size:12px;
 
 .record-set strong{color:var(--accent);text-align:right}
 
-.record-delete{width:100%;margin-top:12px}
+/* SMALL STYLISH DELETE BUTTON */
+.record-delete{
+width:auto;
+display:inline-flex;
+align-items:center;
+justify-content:center;
+gap:6px;
+margin-top:12px;
+padding:8px 13px !important;
+background:linear-gradient(135deg,#7f1d35,#4a1e2b) !important;
+color:#fecdd3 !important;
+border:1px solid #9f3650 !important;
+border-radius:9px !important;
+font-size:12px;
+font-weight:700;
+box-shadow:0 3px 10px rgba(0,0,0,.2);
+transition:all .2s ease;
+}
+.record-delete:hover{
+background:#9f1239 !important;
+border-color:#fb7185 !important;
+transform:translateY(-1px);
+}
+.record-delete:active{transform:scale(.96)}
 
 .record-empty{
 text-align:center;
@@ -2140,20 +2163,16 @@ search:""
 };
 
 /* POPULATE MUSCLE DROPDOWN */
+/* FIX: ALWAYS SHOW ALL MUSCLE GROUPS */
 
 function renderRecordMuscles(){
 
 const select=$("recordMuscle");
 
-const muscles=[...new Set(
+/* Use the complete muscleData list instead of
+   finding only muscles present in workout records. */
 
-state.records.flatMap(r=>
-(r.exercises||[])
-.map(e=>e.muscle)
-.filter(Boolean)
-)
-
-)].sort();
+const muscles=muscleData.map(m=>m.name);
 
 const previous=select.value;
 
@@ -2439,7 +2458,7 @@ ${r.notes?`
 <button class="danger record-delete"
 onclick="deleteRecord('${escapeJS(r.id)}')">
 
-Delete Workout
+🗑 Delete Workout
 
 </button>
 
