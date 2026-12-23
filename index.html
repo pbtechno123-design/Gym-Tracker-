@@ -1291,16 +1291,23 @@ ${muscles.map(m=>`
 
 if(previous&&muscleMap.has(normalizeText(previous))){
 select.value=muscleMap.get(normalizeText(previous));
+}else{
+select.value="";
 }
 
 updateRecordExercises();
 }
 
 /* UPDATED EXERCISE DROPDOWN
-   1. Show every predefined exercise for the selected muscle.
-   2. Include additional exercises found in saved records.
-   3. Do not restrict the dropdown by date.
-   4. Avoid duplicate exercise names.
+   ALL MUSCLES:
+   - Shows all predefined exercises from every muscle group.
+   - Shows additional/custom exercises from saved records.
+
+   INDIVIDUAL MUSCLE:
+   - Shows all predefined exercises for that muscle.
+   - Shows additional/custom exercises saved for that muscle.
+
+   Date filters do not restrict this dropdown.
 */
 
 window.updateRecordExercises=()=>{
@@ -1311,19 +1318,39 @@ const select=$("recordExercise");
 if(!select)return;
 
 const selectedMuscle=normalizeText(muscle);
+
+/* Empty value means All Muscle Groups. */
+const allMuscles=
+selectedMuscle===""||
+selectedMuscle==="all"||
+selectedMuscle==="all muscles"||
+selectedMuscle==="all muscle groups";
+
 const exerciseMap=new Map();
 
-/* STEP 1: Add all predefined exercises for the selected muscle. */
+/* STEP 1: Add predefined exercises.
+   If All Muscle Groups is selected, loop through EVERY group.
+*/
 
-const matchingGroup=Object.entries(exerciseData).find(
-([group])=>normalizeText(group)===selectedMuscle
-);
+Object.entries(exerciseData).forEach(([group,exercises])=>{
 
-if(matchingGroup){
-matchingGroup[1].forEach(name=>{
-exerciseMap.set(normalizeText(name),name);
-});
+const groupMatches=
+allMuscles||
+normalizeText(group)===selectedMuscle;
+
+if(groupMatches){
+
+exercises.forEach(name=>{
+const key=normalizeText(name);
+
+if(!exerciseMap.has(key)){
+exerciseMap.set(key,name);
 }
+});
+
+}
+
+});
 
 /* STEP 2: Add custom/additional exercises from saved records. */
 
@@ -1337,7 +1364,7 @@ const exerciseMuscle=getExerciseMuscle(exercise);
 if(!exerciseName)return;
 
 const matchesMuscle=
-!selectedMuscle||
+allMuscles||
 normalizeText(exerciseMuscle)===selectedMuscle;
 
 if(matchesMuscle){
@@ -1354,7 +1381,7 @@ exerciseMap.set(key,exerciseName);
 
 });
 
-/* STEP 3: Sort exercise names alphabetically. */
+/* STEP 3: Sort all exercise names alphabetically. */
 
 const exercises=[...exerciseMap.values()].sort(
 (a,b)=>a.localeCompare(b)
@@ -1373,7 +1400,7 @@ ${exercises.map(name=>`
 `).join("")}
 `;
 
-/* STEP 6: Preserve the previous selection if available. */
+/* STEP 6: Preserve previous selection if it still exists. */
 
 const matchingExercise=exercises.find(
 name=>normalizeText(name)===normalizeText(previous)
