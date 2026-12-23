@@ -103,7 +103,7 @@ font-size:12px;
 }
 .history-stats .stat strong{font-size:21px}
 
-/* EXPANDABLE MONTH CALENDAR */
+/* CALENDAR */
 
 .history-month{
 margin:12px 0;
@@ -112,7 +112,6 @@ border:1px solid var(--border);
 border-radius:12px;
 overflow:hidden;
 }
-
 .history-month-title{
 width:100%;
 display:flex;
@@ -126,117 +125,79 @@ background:var(--panel2);
 border:0;
 text-align:left;
 }
-
-.history-month-title:after{
-content:"＋";
-color:var(--accent);
-font-size:20px;
-}
-
-.history-month.open .history-month-title:after{
-content:"−";
-}
-
-.history-month-content{
-display:none;
-padding:0 10px 12px;
-}
-
-.history-month.open .history-month-content{
-display:block;
-}
-
-.history-calendar{
-display:grid;
-grid-template-columns:repeat(7,minmax(0,1fr));
-gap:5px;
-}
-
-.calendar-heading{
-text-align:center;
-color:var(--muted);
-font-size:11px;
-padding:6px 0;
-}
-
+.history-month-title:after{content:"＋";color:var(--accent);font-size:20px}
+.history-month.open .history-month-title:after{content:"−"}
+.history-month-content{display:none;padding:0 10px 12px}
+.history-month.open .history-month-content{display:block}
+.history-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.calendar-heading{text-align:center;color:var(--muted);font-size:11px;padding:6px 0}
 .calendar-day{
-min-height:40px;
-border-radius:8px;
-background:#25344c;
-display:flex;
-align-items:center;
-justify-content:center;
-flex-direction:column;
-font-size:12px;
+min-height:40px;border-radius:8px;background:#25344c;
+display:flex;align-items:center;justify-content:center;
+flex-direction:column;font-size:12px;
 }
-
 .calendar-day.empty{background:transparent}
-
-.calendar-day.workout-day{
-background:#29451c;
-border:1px solid var(--accent);
-color:var(--accent);
-font-weight:bold;
-}
-
+.calendar-day.workout-day{background:#29451c;border:1px solid var(--accent);color:var(--accent);font-weight:bold}
 .calendar-day.today{outline:1px solid white}
-
 .calendar-day.outside-range{opacity:.35}
+.calendar-day small{font-size:9px;margin-top:2px}
 
-.calendar-day small{
-font-size:9px;
-margin-top:2px;
-}
-
-.donut-wrap{
-display:flex;
-align-items:center;
-gap:18px;
-flex-wrap:wrap;
-margin:15px 0;
-}
+.donut-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:15px 0}
 #muscleDonut{
-width:155px;
-height:155px;
-border-radius:50%;
-background:var(--panel2);
-position:relative;
-flex-shrink:0;
+width:155px;height:155px;border-radius:50%;background:var(--panel2);
+position:relative;flex-shrink:0;
 }
 #muscleDonut:after{
-content:"Muscles";
-position:absolute;
-inset:35px;
-border-radius:50%;
-background:var(--panel);
-display:grid;
-place-items:center;
-font-size:13px;
-font-weight:bold;
+content:"Muscles";position:absolute;inset:35px;border-radius:50%;
+background:var(--panel);display:grid;place-items:center;font-size:13px;font-weight:bold;
 }
 #muscleLegend{flex:1;min-width:120px}
-.legend-item{
-display:flex;
-align-items:center;
-gap:7px;
-font-size:12px;
-margin:8px 0;
+.legend-item{display:flex;align-items:center;gap:7px;font-size:12px;margin:8px 0}
+.legend-color{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+
+/* ADVANCED WORKOUT PROGRESS */
+
+.progress-grid{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:9px;
+margin:15px 0;
 }
-.legend-color{
-width:10px;
-height:10px;
-border-radius:3px;
-flex-shrink:0;
+.progress-stat{
+background:var(--panel2);
+border:1px solid var(--border);
+border-radius:12px;
+padding:13px;
 }
+.progress-stat span{font-size:12px;color:var(--muted)}
+.progress-stat strong{
+display:block;font-size:21px;color:var(--accent);
+margin-top:7px;overflow-wrap:anywhere;
+}
+.progress-chart-box{
+background:#0c172a;border:1px solid var(--border);
+border-radius:12px;padding:12px;margin-top:12px;
+}
+.progress-chart-box h4{margin-bottom:5px}
+.progress-chart-box canvas{
+display:block;width:100%;height:210px;max-height:none;
+}
+.progress-pr{
+background:var(--panel2);border:1px solid var(--border);
+border-radius:11px;padding:12px;margin:9px 0;
+}
+.progress-pr strong{color:var(--accent)}
+.progress-pr small{display:block;color:var(--muted);margin-top:5px}
+.progress-empty{text-align:center;padding:25px 10px;color:var(--muted);font-size:13px}
 
 @media(max-width:380px){
 .history-stats .stat strong{font-size:17px}
 .calendar-day{min-height:35px;font-size:11px}
 }
-
 @media(min-width:650px){
 .muscle-grid,.exercise-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .stats{grid-template-columns:repeat(4,1fr)}
+.progress-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .nav{max-width:650px;left:50%;transform:translateX(-50%);border-radius:15px 15px 0 0}
 }
 </style>
@@ -324,7 +285,6 @@ flex-shrink:0;
 </div>
 
 <p class="muted" id="historySummary"></p>
-
 <hr>
 
 <div class="history-stats">
@@ -357,7 +317,61 @@ flex-shrink:0;
 <hr>
 
 <h3>Workout Progress</h3>
-<p class="muted">Monthly workout sessions within the selected period.</p>
+<p class="muted">Detailed analysis of your workout performance.</p>
+
+<div class="progress-grid">
+<div class="progress-stat">
+<span>Total Sessions</span>
+<strong id="progressSessions">0</strong>
+</div>
+<div class="progress-stat">
+<span>Exercises</span>
+<strong id="progressExercises">0</strong>
+</div>
+<div class="progress-stat">
+<span>Total Sets</span>
+<strong id="progressSets">0</strong>
+</div>
+<div class="progress-stat">
+<span>Training Volume</span>
+<strong id="progressVolume">0 kg</strong>
+</div>
+</div>
+
+<hr>
+
+<h3>Exercise Progression</h3>
+<p class="muted">Select an exercise to see how your recorded weights have changed.</p>
+
+<label>Select Exercise</label>
+<select id="progressExercise" onchange="renderExerciseProgress()">
+<option value="">Select an exercise</option>
+</select>
+
+<div id="exerciseProgressStats"></div>
+
+<div class="progress-chart-box">
+<h4>Weight Progression</h4>
+<p class="muted">Best recorded weight for each workout.</p>
+<canvas id="exerciseProgressChart" width="700" height="230"></canvas>
+</div>
+
+<div class="progress-chart-box">
+<h4>Training Volume</h4>
+<p class="muted">Recorded weight × reps across workouts.</p>
+<canvas id="exerciseVolumeChart" width="700" height="230"></canvas>
+</div>
+
+<hr>
+
+<h3>Personal Records</h3>
+<p class="muted">Your highest recorded working weight for each exercise.</p>
+<div id="personalRecords"></div>
+
+<hr>
+
+<h3>Monthly Workout Sessions</h3>
+<p class="muted">Number of workout sessions per month.</p>
 <canvas id="progressChart" width="700" height="230"></canvas>
 </div>
 
@@ -389,12 +403,10 @@ flex-shrink:0;
 </select>
 
 <p class="muted">Your workout days will automatically rotate in the order you create them.</p>
-
 <hr>
 
 <h3>Create Workout Day</h3>
 <p class="muted">Select muscle groups. The workout name will be created automatically.</p>
-
 <div id="muscleOptions" class="muscle-grid"></div>
 
 <p class="muted" id="splitNamePreview" style="margin-top:12px">
@@ -1048,7 +1060,7 @@ $("dashboardGoals").innerHTML=state.completedGoals.slice(0,3).map(g=>
 renderWorkoutHistory();
 }
 
-/* GLOBAL DATE FILTER WORKOUT HISTORY */
+/* GLOBAL DATE FILTER */
 
 const graphColors=[
 "#a3e635","#60a5fa","#f472b6","#fbbf24",
@@ -1117,9 +1129,10 @@ drawRangeCalendar(records,from,to);
 drawWeeklyGraph(records);
 drawMuscleDonut(records);
 drawProgressGraph(records,from,to);
+renderWorkoutProgress(records);
 }
 
-/* EXPANDABLE MULTI-MONTH CALENDAR */
+/* CALENDAR */
 
 let expandedHistoryMonth=null;
 
@@ -1131,10 +1144,7 @@ expandedHistoryMonth=key;
 }
 
 document.querySelectorAll(".history-month").forEach(month=>{
-month.classList.toggle(
-"open",
-month.dataset.month===expandedHistoryMonth
-);
+month.classList.toggle("open",month.dataset.month===expandedHistoryMonth);
 });
 };
 
@@ -1167,17 +1177,8 @@ counts[r.date]=(counts[r.date]||0)+1;
 const today=localDate();
 let html="";
 
-let cursor=new Date(
-start.getFullYear(),
-start.getMonth(),
-1
-);
-
-const last=new Date(
-end.getFullYear(),
-end.getMonth(),
-1
-);
+let cursor=new Date(start.getFullYear(),start.getMonth(),1);
+const last=new Date(end.getFullYear(),end.getMonth(),1);
 
 while(cursor<=last){
 
@@ -1187,8 +1188,7 @@ const month=cursor.getMonth();
 const key=year+"-"+String(month+1).padStart(2,"0");
 
 const title=cursor.toLocaleString("en",{
-month:"long",
-year:"numeric"
+month:"long",year:"numeric"
 });
 
 let monthHTML='<div class="history-calendar">';
@@ -1219,13 +1219,8 @@ monthHTML+=`
 ${count?"workout-day":""}
 ${date===today?"today":""}
 ${!inRange?"outside-range":""}">
-
 ${day}
-
-${count?
-`<small>${count} workout${count>1?"s":""}</small>`
-:""}
-
+${count?`<small>${count} workout${count>1?"s":""}</small>`:""}
 </div>`;
 }
 
@@ -1233,22 +1228,11 @@ monthHTML+="</div>";
 
 html+=`
 <div class="history-month" data-month="${key}">
-
-<button
-class="history-month-title"
-type="button"
-onclick="toggleHistoryMonth('${key}')">
-
+<button class="history-month-title" type="button" onclick="toggleHistoryMonth('${key}')">
 ${title}
-
 </button>
-
-<div class="history-month-content">
-${monthHTML}
-</div>
-
-</div>
-`;
+<div class="history-month-content">${monthHTML}</div>
+</div>`;
 
 cursor.setMonth(cursor.getMonth()+1);
 }
@@ -1266,7 +1250,6 @@ selected.classList.add("open");
 expandedHistoryMonth=null;
 }
 }
-
 }
 
 /* WEEKLY ACTIVITY */
@@ -1311,7 +1294,7 @@ ctx.fillText(name,x+width/2,base+20);
 });
 }
 
-/* MUSCLE GROUP DISTRIBUTION */
+/* MUSCLE DISTRIBUTION */
 
 function drawMuscleDonut(records){
 const counts={};
@@ -1352,11 +1335,386 @@ legend.innerHTML=entries.map(([name,count],i)=>`
 `).join("");
 }
 
-/* MONTHLY PROGRESS WITHIN SELECTED RANGE */
+/* ADVANCED WORKOUT PROGRESS */
+
+function getProgressData(records){
+
+const exercises={};
+let totalSets=0;
+let totalVolume=0;
+
+records.forEach(record=>{
+
+(record.exercises||[]).forEach(exercise=>{
+
+const name=exercise.name||"Unknown";
+const muscle=exercise.muscle||"Other";
+const key=name+"|||"+muscle;
+
+if(!exercises[key]){
+exercises[key]={
+name,
+muscle,
+sessions:[],
+bestWeight:0,
+totalSets:0,
+totalVolume:0
+};
+}
+
+const item=exercises[key];
+
+let sessionVolume=0;
+let sessionSets=0;
+let sessionWeight=0;
+
+(exercise.setDetails||[]).forEach(set=>{
+
+const weight=Math.max(0,Number(set.weight)||0);
+const reps=Math.max(0,Number(set.reps)||0);
+
+if(reps<=0)return;
+
+sessionSets++;
+totalSets++;
+
+sessionVolume+=weight*reps;
+
+if(weight>item.bestWeight){
+item.bestWeight=weight;
+}
+
+sessionWeight=Math.max(sessionWeight,weight);
+
+});
+
+item.totalSets+=sessionSets;
+item.totalVolume+=sessionVolume;
+
+item.sessions.push({
+date:record.date,
+weight:sessionWeight,
+volume:sessionVolume,
+sets:sessionSets
+});
+
+totalVolume+=sessionVolume;
+
+});
+
+});
+
+Object.values(exercises).forEach(item=>{
+item.sessions.sort((a,b)=>a.date.localeCompare(b.date));
+});
+
+return{
+exercises,
+totalSets,
+totalVolume
+};
+
+}
+
+function renderWorkoutProgress(records){
+
+const data=getProgressData(records);
+const exerciseList=Object.values(data.exercises);
+
+$("progressSessions").textContent=records.length;
+$("progressExercises").textContent=exerciseList.length;
+$("progressSets").textContent=data.totalSets;
+
+$("progressVolume").textContent=
+Math.round(data.totalVolume).toLocaleString("en-IN")+" kg";
+
+const selector=$("progressExercise");
+const previous=selector.value;
+
+selector.innerHTML=
+'<option value="">Select an exercise</option>'+
+exerciseList
+.sort((a,b)=>a.name.localeCompare(b.name))
+.map(item=>{
+
+const key=item.name+"|||"+item.muscle;
+
+return`
+<option value="${escapeHTML(key)}">
+${escapeHTML(item.name)} (${escapeHTML(item.muscle)})
+</option>`;
+
+}).join("");
+
+if(previous&&data.exercises[previous]){
+selector.value=previous;
+}else if(exerciseList.length){
+const first=exerciseList.sort((a,b)=>
+a.name.localeCompare(b.name)
+)[0];
+
+selector.value=first.name+"|||"+first.muscle;
+}
+
+renderExerciseProgress();
+renderPersonalRecords(exerciseList);
+
+}
+
+/* EXERCISE PROGRESSION */
+
+window.renderExerciseProgress=()=>{
+
+const key=$("progressExercise").value;
+const stats=$("exerciseProgressStats");
+
+const weightCanvas=$("exerciseProgressChart");
+const volumeCanvas=$("exerciseVolumeChart");
+
+if(!key){
+
+stats.innerHTML=
+'<div class="progress-empty">No exercise selected.</div>';
+
+clearProgressCanvas(weightCanvas);
+clearProgressCanvas(volumeCanvas);
+return;
+}
+
+const data=getProgressData(getHistoryRecords());
+const item=data.exercises[key];
+
+if(!item){
+
+stats.innerHTML=
+'<div class="progress-empty">No exercise records found.</div>';
+
+clearProgressCanvas(weightCanvas);
+clearProgressCanvas(volumeCanvas);
+return;
+}
+
+const sessions=item.sessions;
+const latest=sessions[sessions.length-1];
+
+stats.innerHTML=`
+
+<div class="progress-grid">
+
+<div class="progress-stat">
+<span>Personal Record</span>
+<strong>${item.bestWeight} kg</strong>
+</div>
+
+<div class="progress-stat">
+<span>Workout Sessions</span>
+<strong>${sessions.length}</strong>
+</div>
+
+<div class="progress-stat">
+<span>Total Sets</span>
+<strong>${item.totalSets}</strong>
+</div>
+
+<div class="progress-stat">
+<span>Total Volume</span>
+<strong>${Math.round(item.totalVolume).toLocaleString("en-IN")} kg</strong>
+</div>
+
+</div>
+
+<div class="record">
+<strong>Latest workout</strong>
+<p class="muted">
+${latest.date} · Best weight: ${latest.weight} kg
+</p>
+</div>
+`;
+
+drawExerciseLineChart(
+weightCanvas,
+sessions.map(s=>({label:s.date,value:s.weight})),
+"kg"
+);
+
+drawExerciseLineChart(
+volumeCanvas,
+sessions.map(s=>({label:s.date,value:s.volume})),
+"kg"
+);
+
+};
+
+/* CHART HELPERS */
+
+function clearProgressCanvas(canvas){
+const ctx=canvas.getContext("2d");
+ctx.clearRect(0,0,canvas.width,canvas.height);
+}
+
+function drawExerciseLineChart(canvas,items,unit){
+
+const ctx=canvas.getContext("2d");
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+if(!items.length){
+ctx.fillStyle="#94a3b8";
+ctx.font="14px Arial";
+ctx.textAlign="center";
+ctx.fillText("No workout data available",canvas.width/2,canvas.height/2);
+return;
+}
+
+const left=55;
+const right=canvas.width-25;
+const top=25;
+const bottom=175;
+
+const max=Math.max(...items.map(x=>x.value),1);
+const range=max||1;
+
+ctx.font="12px Arial";
+ctx.textAlign="right";
+
+for(let i=0;i<=4;i++){
+
+const value=max-(range*i/4);
+const y=top+i*(bottom-top)/4;
+
+ctx.strokeStyle="#293750";
+ctx.lineWidth=1;
+
+ctx.beginPath();
+ctx.moveTo(left,y);
+ctx.lineTo(right,y);
+ctx.stroke();
+
+ctx.fillStyle="#94a3b8";
+ctx.fillText(
+Math.round(value).toLocaleString("en-IN"),
+left-8,
+y+4
+);
+
+}
+
+const points=items.map((item,index)=>({
+
+x:items.length===1?
+(left+right)/2:
+left+index*(right-left)/(items.length-1),
+
+y:bottom-(item.value/max)*(bottom-top),
+
+value:item.value
+
+}));
+
+if(points.length>1){
+
+ctx.beginPath();
+
+points.forEach((point,index)=>{
+if(index===0)ctx.moveTo(point.x,point.y);
+else ctx.lineTo(point.x,point.y);
+});
+
+ctx.strokeStyle="#a3e635";
+ctx.lineWidth=3;
+ctx.stroke();
+
+}
+
+points.forEach((point,index)=>{
+
+ctx.beginPath();
+ctx.arc(point.x,point.y,5,0,Math.PI*2);
+ctx.fillStyle="#a3e635";
+ctx.fill();
+
+ctx.fillStyle="#ffffff";
+ctx.font="12px Arial";
+ctx.textAlign="center";
+
+ctx.fillText(
+Math.round(point.value).toLocaleString("en-IN"),
+point.x,
+point.y-12
+);
+
+});
+
+ctx.fillStyle="#94a3b8";
+ctx.font="11px Arial";
+
+if(items.length<=6){
+
+points.forEach((point,index)=>{
+ctx.textAlign="center";
+ctx.fillText(items[index].label.slice(5),point.x,bottom+20);
+});
+
+}else{
+
+const indexes=[
+0,
+Math.floor((items.length-1)/2),
+items.length-1
+];
+
+indexes.forEach(index=>{
+ctx.textAlign="center";
+ctx.fillText(items[index].label,points[index].x,bottom+20);
+});
+
+}
+
+}
+
+/* PERSONAL RECORDS */
+
+function renderPersonalRecords(exercises){
+
+const container=$("personalRecords");
+
+const sorted=[...exercises]
+.filter(item=>item.bestWeight>0)
+.sort((a,b)=>b.bestWeight-a.bestWeight);
+
+if(!sorted.length){
+container.innerHTML=`
+<div class="progress-empty">
+No weight records available yet.
+</div>`;
+return;
+}
+
+container.innerHTML=sorted.map(item=>`
+
+<div class="progress-pr">
+<div class="row">
+<div>
+<strong>${escapeHTML(item.name)}</strong>
+<small>${escapeHTML(item.muscle)}</small>
+</div>
+<div style="text-align:right">
+<strong>${item.bestWeight} kg</strong>
+<small>Personal best</small>
+</div>
+</div>
+</div>
+
+`).join("");
+
+}
+
+/* MONTHLY WORKOUT SESSIONS */
 
 function drawProgressGraph(records,from,to){
+
 const canvas=$("progressChart");
 const ctx=canvas.getContext("2d");
+
 ctx.clearRect(0,0,canvas.width,canvas.height);
 
 if(!from&&!to)return;
@@ -1364,16 +1722,23 @@ if(!from&&!to)return;
 const start=new Date((from||to)+"T12:00:00");
 const end=new Date((to||from)+"T12:00:00");
 
+if(start>end)return;
+
 const months=[];
+
 let cursor=new Date(start.getFullYear(),start.getMonth(),1);
 const last=new Date(end.getFullYear(),end.getMonth(),1);
 
 while(cursor<=last){
+
 const year=cursor.getFullYear();
 const month=cursor.getMonth();
+
 const prefix=year+"-"+String(month+1).padStart(2,"0");
 
-const count=records.filter(r=>r.date.startsWith(prefix)).length;
+const count=records.filter(
+r=>r.date&&r.date.startsWith(prefix)
+).length;
 
 months.push({
 label:cursor.toLocaleString("en",{month:"short",year:"2-digit"}),
@@ -1381,7 +1746,10 @@ count
 });
 
 cursor.setMonth(cursor.getMonth()+1);
+
 }
+
+if(!months.length)return;
 
 const left=40;
 const right=canvas.width-20;
@@ -1389,25 +1757,31 @@ const top=25;
 const bottom=175;
 const max=Math.max(...months.map(m=>m.count),1);
 
-ctx.strokeStyle="#293750";
-ctx.lineWidth=1;
-
-for(let i=0;i<4;i++){
-const y=top+i*(bottom-top)/3;
-ctx.beginPath();
-ctx.moveTo(left,y);
-ctx.lineTo(right,y);
-ctx.stroke();
-}
-
 const points=months.map((m,i)=>({
-x:months.length===1?(left+right)/2:
+x:months.length===1?
+(left+right)/2:
 left+i*(right-left)/(months.length-1),
 y:bottom-(m.count/max)*(bottom-top)
 }));
 
-if(points.length){
+for(let i=0;i<4;i++){
+
+const y=top+i*(bottom-top)/3;
+
+ctx.strokeStyle="#293750";
+ctx.lineWidth=1;
+
 ctx.beginPath();
+ctx.moveTo(left,y);
+ctx.lineTo(right,y);
+ctx.stroke();
+
+}
+
+if(points.length>1){
+
+ctx.beginPath();
+
 points.forEach((p,i)=>{
 if(i===0)ctx.moveTo(p.x,p.y);
 else ctx.lineTo(p.x,p.y);
@@ -1417,7 +1791,10 @@ ctx.strokeStyle="#a3e635";
 ctx.lineWidth=3;
 ctx.stroke();
 
+}
+
 points.forEach((p,i)=>{
+
 ctx.beginPath();
 ctx.arc(p.x,p.y,5,0,Math.PI*2);
 ctx.fillStyle="#a3e635";
@@ -1430,37 +1807,52 @@ ctx.fillText(months[i].count,p.x,p.y-12);
 
 ctx.fillStyle="#94a3b8";
 ctx.fillText(months[i].label,p.x,195);
+
 });
-}
+
 }
 
 /* RECORDS */
 
 function renderRecords(){
+
 const search=($("recordSearch")?.value||"").toLowerCase();
 const from=$("recordFrom")?.value||"";
 const to=$("recordTo")?.value||"";
 
 const list=state.records.filter(r=>{
+
 const matchesDate=(!from||r.date>=from)&&(!to||r.date<=to);
-const matchesText=(r.day+" "+(r.exercises||[]).map(e=>e.name).join(" ")).toLowerCase().includes(search);
+
+const matchesText=(r.day+" "+(r.exercises||[])
+.map(e=>e.name).join(" ")).toLowerCase().includes(search);
+
 return matchesDate&&matchesText;
+
 }).sort((a,b)=>b.date.localeCompare(a.date));
 
 $("recordsList").innerHTML=list.length?list.map(r=>`
+
 <div class="record">
 <h4>${escapeHTML(r.day)} · ${r.date}</h4>
+
 ${(r.exercises||[]).map(e=>`
 <p>
 <strong>${escapeHTML(e.name)}</strong>
 <span class="muted">(${escapeHTML(e.muscle||"")})</span><br>
-${(e.setDetails||[]).map((s,i)=>`Set ${i+1}: ${s.weight} kg × ${s.reps} reps`).join("<br>")}
+${(e.setDetails||[]).map((s,i)=>
+`Set ${i+1}: ${s.weight} kg × ${s.reps} reps`
+).join("<br>")}
 </p>
 `).join("")}
+
 ${r.notes?`<p class="muted">${escapeHTML(r.notes)}</p>`:""}
+
 <button class="danger" onclick="deleteRecord('${r.id}')">Delete workout</button>
 </div>
+
 `).join(""):"<p class='muted'>No matching workout records.</p>";
+
 }
 
 window.deleteRecord=async id=>{
@@ -1523,10 +1915,14 @@ ${escapeHTML(g.text)}
 function updateTimerDisplay(){
 const m=Math.floor(timerRemaining/60);
 const s=timerRemaining%60;
-$("timerDisplay").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+
+$("timerDisplay").textContent=
+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
 
 const progress=timerTotal?timerRemaining/timerTotal:0;
-$("timerRing").style.background=`conic-gradient(var(--accent) ${progress*360}deg,#26354e 0deg)`;
+
+$("timerRing").style.background=
+`conic-gradient(var(--accent) ${progress*360}deg,#26354e 0deg)`;
 }
 
 window.setTimer=seconds=>{
@@ -1538,12 +1934,14 @@ updateTimerDisplay();
 
 window.startTimer=()=>{
 if(timerInterval)return;
+
 if(timerRemaining<=0){
 timerRemaining=timerTotal;
 updateTimerDisplay();
 }
 
 timerInterval=setInterval(()=>{
+
 timerRemaining--;
 updateTimerDisplay();
 
@@ -1552,7 +1950,9 @@ pauseTimer();
 toast("Rest time completed!");
 if(navigator.vibrate)navigator.vibrate([200,100,200]);
 }
+
 },1000);
+
 };
 
 window.pauseTimer=()=>{
@@ -1572,9 +1972,10 @@ function svgData(svg){
 return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg);
 }
 
-/* ANATOMICAL MUSCLE ILLUSTRATIONS */
+/* MUSCLE ILLUSTRATIONS */
 
 function muscleImage(name,color){
+
 const backMuscles=["Back","Glutes","Triceps","Calves"];
 const isBack=backMuscles.includes(name);
 
@@ -1614,11 +2015,13 @@ ${regions[name]||""}
 <text x="110" y="141" fill="white" font-size="11" text-anchor="middle">${name}</text>
 </svg>
 `);
+
 }
 
 /* EXERCISE ILLUSTRATIONS */
 
 function exerciseImage(name,muscle,index){
+
 const colors=["#a3e635","#60a5fa","#f472b6","#fbbf24","#a78bfa","#2dd4bf"];
 const color=colors[index%colors.length];
 
@@ -1634,6 +2037,7 @@ return svgData(`
 <text x="130" y="137" fill="white" font-size="12" text-anchor="middle">${escapeHTML(name)}</text>
 </svg>
 `);
+
 }
 
 /* TEXT HELPERS */
