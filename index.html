@@ -652,11 +652,6 @@ Select muscle, exercise and date range to find your workouts.
 <input id="recordTo" type="date">
 </div>
 
-<div class="filter-field">
-<label>Additional Search</label>
-<input id="recordSearch" placeholder="Search workout or exercise...">
-</div>
-
 <div class="filter-actions">
 <button class="primary" onclick="applyRecordFilters()">✓ Apply Filters</button>
 <button class="secondary" onclick="resetRecordFilters()">↻ Reset</button>
@@ -2158,19 +2153,14 @@ let appliedRecordFilters={
 muscle:"",
 exercise:"",
 from:"",
-to:"",
-search:""
+to:""
 };
 
 /* POPULATE MUSCLE DROPDOWN */
-/* FIX: ALWAYS SHOW ALL MUSCLE GROUPS */
 
 function renderRecordMuscles(){
 
 const select=$("recordMuscle");
-
-/* Use the complete muscleData list instead of
-   finding only muscles present in workout records. */
 
 const muscles=muscleData.map(m=>m.name);
 
@@ -2198,24 +2188,40 @@ updateRecordExercises();
 
 }
 
-/* EXERCISE DROPDOWN */
+/* EXERCISE DROPDOWN
+   SHOW ALL EXERCISES FROM ALL WORKOUT LOGS
+   FOR THE SELECTED MUSCLE GROUP
+*/
 
 window.updateRecordExercises=()=>{
 
 const muscle=$("recordMuscle").value;
-
 const select=$("recordExercise");
 
-let exercises=[];
+const exerciseMap=new Map();
 
-state.records.forEach(r=>{
+/* Read every workout record, regardless of date. */
+state.records.forEach(record=>{
 
-(r.exercises||[]).forEach(e=>{
+(record.exercises||[]).forEach(exercise=>{
 
-if(!muscle||e.muscle===muscle){
+const exerciseName=(exercise.name||"").trim();
+const exerciseMuscle=(exercise.muscle||"").trim();
 
-if(e.name&&!exercises.includes(e.name)){
-exercises.push(e.name);
+if(!exerciseName)return;
+
+/* Show only exercises belonging to the selected muscle.
+   If All Muscle Groups is selected, show all exercises. */
+const matchesMuscle=
+!muscle||
+exerciseMuscle.toLowerCase()===muscle.toLowerCase();
+
+if(matchesMuscle){
+
+const key=exerciseName.toLowerCase();
+
+if(!exerciseMap.has(key)){
+exerciseMap.set(key,exerciseName);
 }
 
 }
@@ -2224,7 +2230,9 @@ exercises.push(e.name);
 
 });
 
-exercises.sort();
+const exercises=[...exerciseMap.values()].sort((a,b)=>
+a.localeCompare(b)
+);
 
 const previous=select.value;
 
@@ -2232,10 +2240,10 @@ select.innerHTML=`
 
 <option value="">All Exercises</option>
 
-${exercises.map(e=>`
+${exercises.map(name=>`
 
-<option value="${escapeHTML(e)}">
-${escapeHTML(e)}
+<option value="${escapeHTML(name)}">
+${escapeHTML(name)}
 </option>
 
 `).join("")}
@@ -2269,9 +2277,7 @@ exercise:$("recordExercise").value,
 
 from,
 
-to,
-
-search:$("recordSearch").value.trim().toLowerCase()
+to
 
 };
 
@@ -2292,15 +2298,13 @@ $("recordExercise").innerHTML=
 
 $("recordFrom").value="";
 $("recordTo").value="";
-$("recordSearch").value="";
 
 appliedRecordFilters={
 
 muscle:"",
 exercise:"",
 from:"",
-to:"",
-search:""
+to:""
 
 };
 
@@ -2332,7 +2336,9 @@ const exercises=r.exercises||[];
 const matchesMuscle=
 
 !filters.muscle||
-exercises.some(e=>e.muscle===filters.muscle);
+exercises.some(e=>
+(e.muscle||"").toLowerCase()===filters.muscle.toLowerCase()
+);
 
 const matchesExercise=
 
@@ -2340,27 +2346,11 @@ const matchesExercise=
 
 exercises.some(e=>
 e.name===filters.exercise&&
-(!filters.muscle||e.muscle===filters.muscle)
+(!filters.muscle||
+(e.muscle||"").toLowerCase()===filters.muscle.toLowerCase())
 );
 
-const searchableText=(
-
-r.day+" "+
-exercises.map(e=>
-e.name+" "+(e.muscle||"")
-).join(" ")
-
-).toLowerCase();
-
-const matchesSearch=
-
-!filters.search||
-searchableText.includes(filters.search);
-
-return matchesDate&&
-matchesMuscle&&
-matchesExercise&&
-matchesSearch;
+return matchesDate&&matchesMuscle&&matchesExercise;
 
 }).sort((a,b)=>b.date.localeCompare(a.date));
 
