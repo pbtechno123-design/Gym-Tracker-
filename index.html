@@ -1296,10 +1296,11 @@ select.value=muscleMap.get(normalizeText(previous));
 updateRecordExercises();
 }
 
-/* EXERCISE DROPDOWN
-   SHOW ALL EXERCISES FROM ALL SAVED WORKOUTS
-   FOR THE SELECTED MUSCLE GROUP.
-   DATE FILTERS DO NOT LIMIT THIS DROPDOWN.
+/* UPDATED EXERCISE DROPDOWN
+   1. Show every predefined exercise for the selected muscle.
+   2. Include additional exercises found in saved records.
+   3. Do not restrict the dropdown by date.
+   4. Avoid duplicate exercise names.
 */
 
 window.updateRecordExercises=()=>{
@@ -1312,7 +1313,20 @@ if(!select)return;
 const selectedMuscle=normalizeText(muscle);
 const exerciseMap=new Map();
 
-/* Check all saved records, not only date-filtered records. */
+/* STEP 1: Add all predefined exercises for the selected muscle. */
+
+const matchingGroup=Object.entries(exerciseData).find(
+([group])=>normalizeText(group)===selectedMuscle
+);
+
+if(matchingGroup){
+matchingGroup[1].forEach(name=>{
+exerciseMap.set(normalizeText(name),name);
+});
+}
+
+/* STEP 2: Add custom/additional exercises from saved records. */
+
 state.records.forEach(record=>{
 
 (record.exercises||[]).forEach(exercise=>{
@@ -1340,8 +1354,17 @@ exerciseMap.set(key,exerciseName);
 
 });
 
-const exercises=[...exerciseMap.values()].sort((a,b)=>a.localeCompare(b));
+/* STEP 3: Sort exercise names alphabetically. */
+
+const exercises=[...exerciseMap.values()].sort(
+(a,b)=>a.localeCompare(b)
+);
+
+/* STEP 4: Remember the previous selection. */
+
 const previous=select.value;
+
+/* STEP 5: Rebuild the dropdown. */
 
 select.innerHTML=`
 <option value="">All Exercises (${exercises.length})</option>
@@ -1350,15 +1373,13 @@ ${exercises.map(name=>`
 `).join("")}
 `;
 
-/* Keep the previously selected exercise if it still exists. */
-const previousKey=normalizeText(previous);
-const matchingExercise=exercises.find(name=>normalizeText(name)===previousKey);
+/* STEP 6: Preserve the previous selection if available. */
 
-if(matchingExercise){
-select.value=matchingExercise;
-}else{
-select.value="";
-}
+const matchingExercise=exercises.find(
+name=>normalizeText(name)===normalizeText(previous)
+);
+
+select.value=matchingExercise||"";
 
 };
 
