@@ -103,28 +103,62 @@ font-size:12px;
 }
 .history-stats .stat strong{font-size:21px}
 
+/* EXPANDABLE MONTH CALENDAR */
+
 .history-month{
-margin:15px 0;
-padding:12px;
+margin:12px 0;
 background:var(--panel2);
+border:1px solid var(--border);
 border-radius:12px;
+overflow:hidden;
 }
+
 .history-month-title{
+width:100%;
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:15px;
 font-size:15px;
 font-weight:bold;
-margin-bottom:10px;
+color:var(--text);
+background:var(--panel2);
+border:0;
+text-align:left;
 }
+
+.history-month-title:after{
+content:"＋";
+color:var(--accent);
+font-size:20px;
+}
+
+.history-month.open .history-month-title:after{
+content:"−";
+}
+
+.history-month-content{
+display:none;
+padding:0 10px 12px;
+}
+
+.history-month.open .history-month-content{
+display:block;
+}
+
 .history-calendar{
 display:grid;
 grid-template-columns:repeat(7,minmax(0,1fr));
 gap:5px;
 }
+
 .calendar-heading{
 text-align:center;
 color:var(--muted);
 font-size:11px;
 padding:6px 0;
 }
+
 .calendar-day{
 min-height:40px;
 border-radius:8px;
@@ -135,16 +169,24 @@ justify-content:center;
 flex-direction:column;
 font-size:12px;
 }
+
 .calendar-day.empty{background:transparent}
+
 .calendar-day.workout-day{
 background:#29451c;
 border:1px solid var(--accent);
 color:var(--accent);
 font-weight:bold;
 }
+
 .calendar-day.today{outline:1px solid white}
+
 .calendar-day.outside-range{opacity:.35}
-.calendar-day small{font-size:9px;margin-top:2px}
+
+.calendar-day small{
+font-size:9px;
+margin-top:2px;
+}
 
 .donut-wrap{
 display:flex;
@@ -261,8 +303,6 @@ flex-shrink:0;
 </div>
 </div>
 
-<!-- UPDATED WORKOUT HISTORY -->
-
 <div class="card">
 <h3>Workout History</h3>
 
@@ -296,7 +336,7 @@ flex-shrink:0;
 <hr>
 
 <h3>Workout Calendar</h3>
-<p class="muted">All months within your selected date range. Green dates indicate workouts.</p>
+<p class="muted">Tap a month to view its calendar. Green dates indicate workouts.</p>
 <div id="historyCalendar"></div>
 
 <hr>
@@ -333,8 +373,6 @@ flex-shrink:0;
 </div>
 
 </section>
-
-<!-- MY SPLIT -->
 
 <section id="tab-split" class="hidden">
 <div class="card">
@@ -374,8 +412,6 @@ Select muscle groups to create a workout name.
 </div>
 </section>
 
-<!-- LOG WORKOUT -->
-
 <section id="tab-log" class="hidden">
 <div class="card">
 <h2>Log Workout</h2>
@@ -404,8 +440,6 @@ Select muscle groups to create a workout name.
 </div>
 </section>
 
-<!-- RECORDS -->
-
 <section id="tab-records" class="hidden">
 <div class="card">
 <h2>Workout Records</h2>
@@ -417,8 +451,6 @@ Select muscle groups to create a workout name.
 <div id="recordsList"></div>
 </div>
 </section>
-
-<!-- TIMER -->
 
 <section id="tab-timer" class="hidden">
 <div class="card timer-wrap">
@@ -442,8 +474,6 @@ Select muscle groups to create a workout name.
 </div>
 </div>
 </section>
-
-<!-- GOALS -->
 
 <section id="tab-goals" class="hidden">
 <div class="card">
@@ -1089,9 +1119,27 @@ drawMuscleDonut(records);
 drawProgressGraph(records,from,to);
 }
 
-/* MULTI-MONTH CALENDAR */
+/* EXPANDABLE MULTI-MONTH CALENDAR */
+
+let expandedHistoryMonth=null;
+
+window.toggleHistoryMonth=key=>{
+if(expandedHistoryMonth===key){
+expandedHistoryMonth=null;
+}else{
+expandedHistoryMonth=key;
+}
+
+document.querySelectorAll(".history-month").forEach(month=>{
+month.classList.toggle(
+"open",
+month.dataset.month===expandedHistoryMonth
+);
+});
+};
 
 function drawRangeCalendar(records,from,to){
+
 const calendar=$("historyCalendar");
 
 if(!from&&!to){
@@ -1111,6 +1159,7 @@ return;
 }
 
 const counts={};
+
 records.forEach(r=>{
 counts[r.date]=(counts[r.date]||0)+1;
 });
@@ -1118,25 +1167,34 @@ counts[r.date]=(counts[r.date]||0)+1;
 const today=localDate();
 let html="";
 
-let cursor=new Date(start.getFullYear(),start.getMonth(),1);
-const last=new Date(end.getFullYear(),end.getMonth(),1);
+let cursor=new Date(
+start.getFullYear(),
+start.getMonth(),
+1
+);
+
+const last=new Date(
+end.getFullYear(),
+end.getMonth(),
+1
+);
 
 while(cursor<=last){
+
 const year=cursor.getFullYear();
 const month=cursor.getMonth();
 
+const key=year+"-"+String(month+1).padStart(2,"0");
+
 const title=cursor.toLocaleString("en",{
-month:"long",year:"numeric"
+month:"long",
+year:"numeric"
 });
 
-html+=`
-<div class="history-month">
-<div class="history-month-title">${title}</div>
-<div class="history-calendar">
-`;
+let monthHTML='<div class="history-calendar">';
 
 ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(day=>{
-html+=`<div class="calendar-heading">${day}</div>`;
+monthHTML+=`<div class="calendar-heading">${day}</div>`;
 });
 
 const firstDay=new Date(year,month,1).getDay();
@@ -1144,10 +1202,11 @@ const offset=(firstDay+6)%7;
 const days=new Date(year,month+1,0).getDate();
 
 for(let i=0;i<offset;i++){
-html+=`<div class="calendar-day empty"></div>`;
+monthHTML+='<div class="calendar-day empty"></div>';
 }
 
 for(let day=1;day<=days;day++){
+
 const date=year+"-"+
 String(month+1).padStart(2,"0")+"-"+
 String(day).padStart(2,"0");
@@ -1155,24 +1214,59 @@ String(day).padStart(2,"0");
 const inRange=date>=startValue&&date<=endValue;
 const count=inRange?(counts[date]||0):0;
 
-html+=`
+monthHTML+=`
 <div class="calendar-day
 ${count?"workout-day":""}
 ${date===today?"today":""}
 ${!inRange?"outside-range":""}">
+
 ${day}
-${count?`<small>${count} workout${count>1?"s":""}</small>`:""}
+
+${count?
+`<small>${count} workout${count>1?"s":""}</small>`
+:""}
+
 </div>`;
 }
 
+monthHTML+="</div>";
+
 html+=`
+<div class="history-month" data-month="${key}">
+
+<button
+class="history-month-title"
+type="button"
+onclick="toggleHistoryMonth('${key}')">
+
+${title}
+
+</button>
+
+<div class="history-month-content">
+${monthHTML}
 </div>
-</div>`;
+
+</div>
+`;
 
 cursor.setMonth(cursor.getMonth()+1);
 }
 
 calendar.innerHTML=html;
+
+if(expandedHistoryMonth){
+const selected=calendar.querySelector(
+'.history-month[data-month="'+expandedHistoryMonth+'"]'
+);
+
+if(selected){
+selected.classList.add("open");
+}else{
+expandedHistoryMonth=null;
+}
+}
+
 }
 
 /* WEEKLY ACTIVITY */
