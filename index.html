@@ -110,6 +110,10 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 .rest-day-option input{width:19px;height:19px;margin:0;accent-color:var(--accent);flex-shrink:0}
 .rest-date-item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel2);padding:10px;border-radius:10px;margin:8px 0}
 .rest-date-item span{font-size:13px}
+.adjustment-panel{background:linear-gradient(145deg,#1b2942,#101a2e);border:1px solid #34445f;border-radius:13px;padding:13px;margin-top:12px}
+.adjustment-item{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:11px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.adjustment-item span{font-size:12px;line-height:1.5}
+.adjustment-item button{flex-shrink:0}
 @media(max-width:380px){.history-stats .stat strong{font-size:17px}.calendar-day{min-height:35px;font-size:11px}.progress-chart-box canvas{height:210px}.record-filter-panel{padding:12px}.filter-actions{grid-template-columns:1fr 1fr}.record-date-badge{font-size:10px;padding:6px}}
 @media(min-width:650px){.muscle-grid,.exercise-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.stats{grid-template-columns:repeat(4,1fr)}.nav{max-width:650px;left:50%;transform:translateX(-50%);border-radius:15px 15px 0 0}}
 </style>
@@ -197,6 +201,28 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 <div><label>&nbsp;</label><button class="primary" onclick="addExtraRestDay()">Add Rest Day</button></div>
 </div>
 <div id="extraRestDaysList"></div>
+
+<hr>
+<h3>Adjust Workout Schedule</h3>
+<p class="muted">Missed a workout or want to change your rotation? Select the date and choose how you want your schedule to continue. Your saved workout records will not be changed.</p>
+
+<div class="adjustment-panel">
+<label>Select Workout Date</label>
+<input type="date" id="adjustmentDate">
+<label>Choose Adjustment</label>
+<select id="adjustmentAction" onchange="updateAdjustmentDescription()">
+<option value="move">Move missed workout to today</option>
+<option value="skip">Skip missed workout</option>
+<option value="repeat">Repeat previous workout</option>
+<option value="continue">Continue with next workout</option>
+<option value="restart">Restart split from Day 1</option>
+</select>
+<p class="muted" id="adjustmentDescription">The selected missed workout will move to today. The missed date becomes a rest day.</p>
+<button class="primary" style="width:100%;margin-top:12px" onclick="applyScheduleAdjustment()">Apply Schedule Adjustment</button>
+</div>
+<h4 style="margin-top:18px">Saved Schedule Adjustments</h4>
+<div id="scheduleAdjustmentsList"></div>
+
 <hr>
 <h3>Create Workout Day</h3><p class="muted">Select muscle groups. The workout name will be created automatically.</p>
 <div id="muscleOptions" class="muscle-grid"></div>
@@ -304,7 +330,8 @@ completedGoals:[],
 rotationStart:localDate(),
 sundayMode:"rest",
 fixedRestDays:[],
-extraRestDates:[]
+extraRestDates:[],
+scheduleAdjustments:[]
 };
 let editingSplit=null,selectedExercise=null;
 let timerTotal=90,timerRemaining=90,timerInterval=null;
@@ -360,12 +387,14 @@ completedGoals:Array.isArray(data.completedGoals)?data.completedGoals:[],
 rotationStart:data.rotationStart||localDate(),
 sundayMode:data.sundayMode||"rest",
 fixedRestDays:Array.isArray(data.fixedRestDays)?data.fixedRestDays:[],
-extraRestDates:Array.isArray(data.extraRestDates)?data.extraRestDates:[]
+extraRestDates:Array.isArray(data.extraRestDates)?data.extraRestDates:[],
+scheduleAdjustments:Array.isArray(data.scheduleAdjustments)?data.scheduleAdjustments:[]
 };
 normalizeSplits();
 $("rotationStart").value=state.rotationStart;
 $("sundayMode").value=state.sundayMode;
 $("extraRestDate").value=localDate();
+$("adjustmentDate").value=localDate();
 renderAll();
 if(!snap.exists())await saveData();
 }catch(e){toast("Could not load data: "+e.message)}
@@ -385,6 +414,7 @@ email:user.email||"",displayName:user.displayName||"",
 split:state.split,records:state.records,completedGoals:state.completedGoals,
 rotationStart:state.rotationStart,sundayMode:state.sundayMode,
 fixedRestDays:state.fixedRestDays,extraRestDates:state.extraRestDates,
+scheduleAdjustments:state.scheduleAdjustments,
 updatedAt:new Date().toISOString()
 },{merge:true});
 }catch(e){toast("Save failed: "+e.message)}
@@ -394,6 +424,7 @@ renderMuscleOptions();
 renderSplitList();
 renderFixedRestDays();
 renderExtraRestDays();
+renderScheduleAdjustments();
 renderWorkoutDayOptions();
 renderDashboard();
 renderRecordMuscles();
@@ -412,6 +443,7 @@ if(name==="dashboard")renderDashboard();
 if(name==="records"){renderRecordMuscles();renderRecords()}
 if(name==="goals")renderGoals();
 if(name==="log")renderWorkoutDayOptions();
+if(name==="split")renderScheduleAdjustments();
 window.scrollTo({top:0,behavior:"smooth"});
 };
 
@@ -486,7 +518,7 @@ function renderSplitList(){
 $("splitList").innerHTML=state.split.length?state.split.map((s,i)=>`
 <div class="record">
 <h4>Day ${i+1}: ${escapeHTML(s.name)}</h4>
-<p class="muted">Muscles: ${s.muscles.map(escapeHTML).join(", ")}</p>
+<p class="muted">Muscles: ${(s.muscles||[]).map(escapeHTML).join(", ")}</p>
 <button class="secondary" onclick="editSplit('${escapeJS(s.id)}')">Edit</button>
 <button class="danger" onclick="deleteSplit('${escapeJS(s.id)}')">Delete</button>
 </div>`).join(""):"<p class='muted'>No workout days added yet.</p>";
@@ -515,6 +547,11 @@ return Math.round((second-first)/86400000);
 }
 function dateToString(d){
 return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function addDays(date,amount){
+const d=new Date(date+"T12:00:00");
+d.setDate(d.getDate()+amount);
+return dateToString(d);
 }
 
 /* FIXED AND FLEXIBLE REST DAYS */
@@ -592,35 +629,208 @@ box.innerHTML=state.extraRestDates.slice().sort().map(date=>`
 </div>`).join("");
 }
 
-/* ROTATING WORKOUT DAY */
-function getRotatingWorkout(date){
+/* BASE ROTATION AND SCHEDULE ADJUSTMENTS */
+function getBaseRotatingWorkout(date){
 if(!date||!state.split.length)return null;
 const start=state.rotationStart||localDate();
 const difference=dateDifference(start,date);
 if(difference<0||isRestDay(date))return null;
+
 let workoutCount=0;
 for(let i=0;i<=difference;i++){
-const current=new Date(start+"T12:00:00");
-current.setDate(current.getDate()+i);
-const currentDate=dateToString(current);
+const currentDate=addDays(start,i);
 if(!isRestDay(currentDate))workoutCount++;
 }
-return state.split[(workoutCount-1)%state.split.length];
+return workoutCount?state.split[(workoutCount-1)%state.split.length]:null;
 }
 
+function getScheduleAdjustment(date){
+return (state.scheduleAdjustments||[]).find(a=>a.date===date)||null;
+}
+
+function getRotatingWorkout(date){
+if(!date||!state.split.length)return null;
+if(date<state.rotationStart||isRestDay(date))return null;
+
+const adjustment=getScheduleAdjustment(date);
+if(adjustment?.action==="skip")return null;
+
+if(adjustment?.action==="repeat"&&adjustment.workoutId){
+return state.split.find(s=>s.id===adjustment.workoutId)||getBaseRotatingWorkout(date);
+}
+return getBaseRotatingWorkout(date);
+}
+
+/* SCHEDULE ADJUSTMENT CONTROLS */
+window.updateAdjustmentDescription=()=>{
+const action=$("adjustmentAction").value;
+const descriptions={
+move:"The selected missed workout will move to today. The missed date becomes a rest day. Future workouts shift automatically.",
+skip:"The selected workout will be skipped. Your future workout rotation will remain in its normal order.",
+repeat:"The selected date will repeat the previous scheduled workout. Your normal rotation continues afterwards.",
+continue:"The selected date will follow the normal schedule. Any adjustment saved for that date will be removed.",
+restart:"Your rotation will restart from Day 1 today. Previous workout records will remain untouched."
+};
+$("adjustmentDescription").textContent=descriptions[action]||"";
+};
+
+function setScheduleAdjustment(date,adjustment){
+state.scheduleAdjustments=state.scheduleAdjustments.filter(a=>a.date!==date);
+if(adjustment)state.scheduleAdjustments.push({...adjustment,date});
+state.scheduleAdjustments.sort((a,b)=>a.date.localeCompare(b.date));
+}
+
+function getPreviousScheduledWorkout(date){
+let checkDate=addDays(date,-1);
+const earliest=state.rotationStart||localDate();
+let safety=0;
+while(checkDate>=earliest&&safety<4000){
+const workout=getRotatingWorkout(checkDate);
+if(workout)return workout;
+checkDate=addDays(checkDate,-1);
+safety++;
+}
+return null;
+}
+
+window.applyScheduleAdjustment=async()=>{
+if(!state.split.length)return toast("Create your workout split first.");
+
+const action=$("adjustmentAction").value;
+const selectedDate=$("adjustmentDate").value;
+const today=localDate();
+
+if(action==="restart"){
+if(!confirm("Restart your split from Day 1 today? Your existing workout records will not be deleted."))return;
+
+state.rotationStart=today;
+state.scheduleAdjustments=[];
+state.extraRestDates=state.extraRestDates.filter(d=>d>=today);
+$("rotationStart").value=today;
+
+await saveData();
+renderAll();
+toast("Split restarted from Day 1");
+return;
+}
+
+if(!selectedDate)return toast("Select a workout date.");
+if(selectedDate<state.rotationStart)return toast("Selected date is before your rotation start date.");
+
+if(action==="move"){
+if(selectedDate>=today)return toast("Select a missed workout date before today.");
+if(isRestDay(selectedDate))return toast("The selected date is already a rest day.");
+
+const missedWorkout=getRotatingWorkout(selectedDate);
+if(!missedWorkout)return toast("There is no scheduled workout on the selected date.");
+
+if(isRestDay(today))return toast("Today is a rest day. Remove today's rest-day setting before moving a workout here.");
+
+if(state.extraRestDates.includes(selectedDate))return toast("The selected date is already a flexible rest day.");
+
+state.extraRestDates.push(selectedDate);
+state.extraRestDates.sort();
+setScheduleAdjustment(today,{action:"repeat",workoutId:missedWorkout.id,source:"moved",sourceDate:selectedDate});
+
+await saveData();
+renderAll();
+toast("Missed workout moved to today");
+return;
+}
+
+if(action==="skip"){
+if(isRestDay(selectedDate))return toast("The selected date is already a rest day.");
+if(!getBaseRotatingWorkout(selectedDate))return toast("No scheduled workout exists on this date.");
+
+setScheduleAdjustment(selectedDate,{action:"skip"});
+await saveData();
+renderAll();
+toast("Workout skipped");
+return;
+}
+
+if(action==="repeat"){
+if(isRestDay(selectedDate))return toast("The selected date is a rest day.");
+if(!getBaseRotatingWorkout(selectedDate))return toast("No scheduled workout exists on this date.");
+
+const previousWorkout=getPreviousScheduledWorkout(selectedDate);
+if(!previousWorkout)return toast("There is no previous scheduled workout to repeat.");
+
+setScheduleAdjustment(selectedDate,{action:"repeat",workoutId:previousWorkout.id});
+await saveData();
+renderAll();
+toast("Previous workout scheduled again");
+return;
+}
+
+if(action==="continue"){
+setScheduleAdjustment(selectedDate,null);
+await saveData();
+renderAll();
+toast("Normal workout rotation restored for this date");
+}
+};
+
+window.removeScheduleAdjustment=async date=>{
+if(!confirm("Remove this schedule adjustment?"))return;
+setScheduleAdjustment(date,null);
+await saveData();
+renderAll();
+toast("Schedule adjustment removed");
+};
+
+function renderScheduleAdjustments(){
+const box=$("scheduleAdjustmentsList");
+if(!box)return;
+const adjustments=state.scheduleAdjustments||[];
+
+if(!adjustments.length){
+box.innerHTML="<p class='muted'>No schedule adjustments saved.</p>";
+return;
+}
+
+const actionNames={
+skip:"Skipped workout",
+repeat:"Repeated previous workout",
+move:"Moved workout",
+continue:"Normal schedule"
+};
+
+box.innerHTML=adjustments.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(a=>{
+const workout=state.split.find(s=>s.id===a.workoutId);
+let description=actionNames[a.action]||a.action;
+if(a.action==="repeat"&&workout)description+=" · "+workout.name;
+if(a.sourceDate)description+=" · Moved from "+a.sourceDate;
+return `<div class="adjustment-item">
+<span><strong>${escapeHTML(a.date)}</strong><br>${escapeHTML(description)}</span>
+<button class="danger" onclick="removeScheduleAdjustment('${escapeJS(a.date)}')">Remove</button>
+</div>`;
+}).join("");
+}
+
+/* ROTATING WORKOUT DAY */
 function renderWorkoutDayOptions(){
 if(!$("workoutDate").value)$("workoutDate").value=localDate();
 const date=$("workoutDate").value;
 const workout=getRotatingWorkout(date);
+const adjustment=getScheduleAdjustment(date);
+
 if(workout){
 const index=state.split.findIndex(s=>s.id===workout.id);
 $("workoutDay").innerHTML=`<option value="${escapeHTML(workout.id)}">Day ${index+1}: ${escapeHTML(workout.name)}</option>`;
+if(adjustment?.source==="moved"){
+$("dayMessage").textContent="Moved workout: "+workout.name;
+}else if(adjustment?.action==="repeat"){
+$("dayMessage").textContent="Repeated workout: "+workout.name;
+}else{
 $("dayMessage").textContent="Scheduled workout: Day "+(index+1)+" · "+workout.name;
+}
 }else{
 $("workoutDay").innerHTML='<option value="">No workout scheduled</option>';
 if(!state.split.length)$("dayMessage").textContent="Create your workout rotation in My Split.";
 else if(date<state.rotationStart)$("dayMessage").textContent="This date is before your rotation start date.";
 else if(isRestDay(date))$("dayMessage").textContent="😴 Rest Day! Enjoy your recovery.";
+else if(adjustment?.action==="skip")$("dayMessage").textContent="This workout has been skipped.";
 else $("dayMessage").textContent="No workout scheduled for this date.";
 }
 renderMuscleChoices();
@@ -1087,6 +1297,8 @@ $("historyFrom").value=dateToString(historyStart);
 $("historyTo").value=localDate();
 $("rotationStart").value=localDate();
 $("extraRestDate").value=localDate();
+$("adjustmentDate").value=localDate();
+updateAdjustmentDescription();
 updateTimerDisplay();
 </script>
 </body>
