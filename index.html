@@ -108,8 +108,6 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 .rest-day-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .rest-day-option{display:flex;align-items:center;gap:9px;background:var(--panel2);padding:12px;border-radius:10px;color:var(--text);margin:0}
 .rest-day-option input{width:19px;height:19px;margin:0;accent-color:var(--accent);flex-shrink:0}
-.rest-date-item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel2);padding:10px;border-radius:10px;margin:8px 0}
-.rest-date-item span{font-size:13px}
 @media(max-width:380px){.history-stats .stat strong{font-size:17px}.calendar-day{min-height:35px;font-size:11px}.progress-chart-box canvas{height:210px}.record-filter-panel{padding:12px}.filter-actions{grid-template-columns:1fr 1fr}.record-date-badge{font-size:10px;padding:6px}}
 @media(min-width:650px){.muscle-grid,.exercise-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.stats{grid-template-columns:repeat(4,1fr)}.nav{max-width:650px;left:50%;transform:translateX(-50%);border-radius:15px 15px 0 0}}
 </style>
@@ -181,22 +179,18 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 <section id="tab-split" class="hidden">
 <div class="card">
 <h2>My Split</h2><p class="muted">Create your own rotating workout schedule.</p>
-<label>Rotation Start Date</label><input type="date" id="rotationStart">
-<label>Sunday Setting</label>
-<select id="sundayMode"><option value="rest">Sunday - Rest Day</option><option value="workout">Sunday - Continue Workout</option></select>
-<p class="muted">Your workout days will automatically rotate in the order you create them.</p>
+
+<label>Rotation Start Date</label>
+<input type="date" id="rotationStart">
+<p class="muted">Changing this date will recalculate your workout rotation.</p>
+
+<button class="secondary" type="button" onclick="restartRotation()" style="width:100%;margin-top:8px">↻ Restart Rotation</button>
+<p class="muted">Restart your rotation from today. Your workout days will begin again from Day 1.</p>
+
 <hr>
 <h3>Weekly Fixed Rest Days</h3>
 <p class="muted">Choose weekdays that repeat every week. These days will be skipped in your workout rotation.</p>
 <div id="fixedRestDays" class="rest-day-options"></div>
-<hr>
-<h3>Flexible Rest Days</h3>
-<p class="muted">Add individual rest dates. You can remove them whenever you want.</p>
-<div class="row">
-<div><label>Select Date</label><input type="date" id="extraRestDate"></div>
-<div><label>&nbsp;</label><button class="primary" onclick="addExtraRestDay()">Add Rest Day</button></div>
-</div>
-<div id="extraRestDaysList"></div>
 <hr>
 <h3>Create Workout Day</h3><p class="muted">Select muscle groups. The workout name will be created automatically.</p>
 <div id="muscleOptions" class="muscle-grid"></div>
@@ -302,9 +296,7 @@ split:[],
 records:[],
 completedGoals:[],
 rotationStart:localDate(),
-sundayMode:"rest",
-fixedRestDays:[],
-extraRestDates:[]
+fixedRestDays:[]
 };
 let editingSplit=null,selectedExercise=null;
 let timerTotal=90,timerRemaining=90,timerInterval=null;
@@ -358,14 +350,10 @@ split:Array.isArray(data.split)?data.split:[],
 records:Array.isArray(data.records)?data.records:[],
 completedGoals:Array.isArray(data.completedGoals)?data.completedGoals:[],
 rotationStart:data.rotationStart||localDate(),
-sundayMode:data.sundayMode||"rest",
-fixedRestDays:Array.isArray(data.fixedRestDays)?data.fixedRestDays:[],
-extraRestDates:Array.isArray(data.extraRestDates)?data.extraRestDates:[]
+fixedRestDays:Array.isArray(data.fixedRestDays)?data.fixedRestDays:[]
 };
 normalizeSplits();
 $("rotationStart").value=state.rotationStart;
-$("sundayMode").value=state.sundayMode;
-$("extraRestDate").value=localDate();
 renderAll();
 if(!snap.exists())await saveData();
 }catch(e){toast("Could not load data: "+e.message)}
@@ -383,8 +371,8 @@ try{
 await setDoc(doc(db,"users",user.uid),{
 email:user.email||"",displayName:user.displayName||"",
 split:state.split,records:state.records,completedGoals:state.completedGoals,
-rotationStart:state.rotationStart,sundayMode:state.sundayMode,
-fixedRestDays:state.fixedRestDays,extraRestDates:state.extraRestDates,
+rotationStart:state.rotationStart,
+fixedRestDays:state.fixedRestDays,
 updatedAt:new Date().toISOString()
 },{merge:true});
 }catch(e){toast("Save failed: "+e.message)}
@@ -393,7 +381,6 @@ function renderAll(){
 renderMuscleOptions();
 renderSplitList();
 renderFixedRestDays();
-renderExtraRestDays();
 renderWorkoutDayOptions();
 renderDashboard();
 renderRecordMuscles();
@@ -494,15 +481,39 @@ $("splitList").innerHTML=state.split.length?state.split.map((s,i)=>`
 
 /* ROTATION SETTINGS */
 $("rotationStart").addEventListener("change",async()=>{
-state.rotationStart=$("rotationStart").value||localDate();
+const selectedDate=$("rotationStart").value||localDate();
+
+if(selectedDate===state.rotationStart)return;
+
+const confirmed=confirm(
+"Are you sure you want to change the rotation start date to "+selectedDate+"?\n\nYour workout schedule will be recalculated using this date."
+);
+
+if(!confirmed){
+$("rotationStart").value=state.rotationStart;
+return;
+}
+
+state.rotationStart=selectedDate;
 await saveData();
 renderWorkoutDayOptions();
+toast("Rotation start date updated");
 });
-$("sundayMode").addEventListener("change",async()=>{
-state.sundayMode=$("sundayMode").value;
+
+window.restartRotation=async()=>{
+const today=localDate();
+
+if(!confirm(
+"Are you sure you want to restart your workout rotation from today?\n\nYour rotation will start again from Day 1. Your saved workout records will not be deleted."
+))return;
+
+state.rotationStart=today;
+$("rotationStart").value=today;
+
 await saveData();
 renderWorkoutDayOptions();
-});
+toast("Workout rotation restarted from today");
+};
 
 /* DATE HELPERS */
 function localDate(){
@@ -517,7 +528,7 @@ function dateToString(d){
 return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
 
-/* FIXED AND FLEXIBLE REST DAYS */
+/* WEEKLY FIXED REST DAYS */
 const weekdayNames=[
 {name:"Sunday",value:0},{name:"Monday",value:1},{name:"Tuesday",value:2},
 {name:"Wednesday",value:3},{name:"Thursday",value:4},{name:"Friday",value:5},
@@ -526,10 +537,8 @@ const weekdayNames=[
 
 function isRestDay(date){
 if(!date)return false;
-if((state.extraRestDates||[]).includes(date))return true;
 const day=new Date(date+"T12:00:00").getDay();
-if((state.fixedRestDays||[]).includes(day))return true;
-return day===0&&state.sundayMode==="rest";
+return (state.fixedRestDays||[]).includes(day);
 }
 
 function renderFixedRestDays(){
@@ -538,59 +547,37 @@ if(!box)return;
 box.innerHTML=weekdayNames.map(day=>`
 <label class="rest-day-option">
 <input type="checkbox" ${state.fixedRestDays.includes(day.value)?"checked":""}
-onchange="toggleFixedRestDay(${day.value},this.checked)">
+onchange="toggleFixedRestDay(${day.value},this.checked,this)">
 <span>${day.name}</span>
 </label>`).join("");
 }
 
-window.toggleFixedRestDay=async(day,checked)=>{
+window.toggleFixedRestDay=async(day,checked,checkbox)=>{
 day=Number(day);
+
+const dayName=weekdayNames.find(d=>d.value===day)?.name||"this day";
+
+const message=checked
+?"Are you sure you want to make "+dayName+" a weekly fixed rest day?"
+:"Are you sure you want to remove "+dayName+" from your weekly fixed rest days?";
+
+if(!confirm(message)){
+if(checkbox)checkbox.checked=!checked;
+return;
+}
+
 if(checked){
 if(!state.fixedRestDays.includes(day))state.fixedRestDays.push(day);
 }else{
 state.fixedRestDays=state.fixedRestDays.filter(x=>x!==day);
 }
+
 state.fixedRestDays.sort((a,b)=>a-b);
+
 await saveData();
 renderWorkoutDayOptions();
 toast(checked?"Weekly rest day added":"Weekly rest day removed");
 };
-
-window.addExtraRestDay=async()=>{
-const date=$("extraRestDate").value;
-if(!date)return toast("Please select a date");
-if(date<state.rotationStart)return toast("Choose a date on or after your rotation start date");
-if(state.extraRestDates.includes(date))return toast("This date is already a rest day");
-state.extraRestDates.push(date);
-state.extraRestDates.sort();
-$("extraRestDate").value="";
-await saveData();
-renderExtraRestDays();
-renderWorkoutDayOptions();
-toast("Flexible rest day added");
-};
-
-window.removeExtraRestDay=async date=>{
-state.extraRestDates=state.extraRestDates.filter(d=>d!==date);
-await saveData();
-renderExtraRestDays();
-renderWorkoutDayOptions();
-toast("Rest day removed");
-};
-
-function renderExtraRestDays(){
-const box=$("extraRestDaysList");
-if(!box)return;
-if(!state.extraRestDates.length){
-box.innerHTML="<p class='muted'>No flexible rest days added.</p>";
-return;
-}
-box.innerHTML=state.extraRestDates.slice().sort().map(date=>`
-<div class="rest-date-item">
-<span>😴 ${escapeHTML(date)}</span>
-<button class="danger" onclick="removeExtraRestDay('${escapeJS(date)}')">Remove</button>
-</div>`).join("");
-}
 
 /* ROTATING WORKOUT DAY */
 function getRotatingWorkout(date){
@@ -1086,7 +1073,6 @@ historyStart.setDate(historyStart.getDate()-30);
 $("historyFrom").value=dateToString(historyStart);
 $("historyTo").value=localDate();
 $("rotationStart").value=localDate();
-$("extraRestDate").value=localDate();
 updateTimerDisplay();
 </script>
 </body>
